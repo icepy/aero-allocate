@@ -375,7 +375,7 @@ export default function Page() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 pb-6 pt-6 sm:px-6">
         <section className="rise-in grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
           <div className="rounded-2xl bg-accent-5 p-5 sm:p-6">
             <div className="flex items-center gap-2 text-xs text-accent-50">
