@@ -9,7 +9,7 @@ if (!KEY) { console.error('missing ALCHEMY_KEY'); process.exit(1) }
 const entries: any[] = []
 const file = await runLedger({
   year: 2026, key: KEY,
-  chainFilter: ['arc'], monthFilter: '2026-12', tokenIds: [TOKEN],
+  chainFilter: ['base','arc'], monthFilter: '2026-12', tokenIds: [TOKEN],
   record: (e) => entries.push(e), onProgress: () => {},
 })
 await fs.mkdir('test/fixtures', { recursive: true })

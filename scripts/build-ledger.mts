@@ -20,7 +20,7 @@ const { values, positionals } = parseArgs({
 
 const address = positionals[0]
 const year = Number(values.year)
-const tokenIds = values.tokenIds?.split(',').filter(Boolean)
+const tokenIds = (values.tokenIds ?? '').split(',').filter(Boolean)
 if (!year || !tokenIds?.length) {
   console.error('usage: build-ledger [address] --year=YYYY --tokenIds=1,2')
   process.exit(1)

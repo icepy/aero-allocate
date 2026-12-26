@@ -5,10 +5,16 @@ import { SAMPLE_TOKEN_ID } from '../test/fixtures/sample'
 const TOKEN = process.env.FIX_TOKEN ?? SAMPLE_TOKEN_ID
 
 const entries: any[] = JSON.parse(await fs.readFile(`test/fixtures/token-${TOKEN}-2026-12.rpc.json`, 'utf8'))
+
+function keyOf(e: { chain: string; to: string; fn: string; args: string }) {
+  if (!e.chain) throw new Error('fixture entry missing chain')
+  if (e.to === 'price') return `price|${e.fn}`
+  return `${e.chain}|${e.to}|${e.fn}|${e.args}`
+}
+
 const replay = new Map<string, string>()
 for (const e of entries) {
-  const key = e.to === 'raw' ? `raw|${e.fn}` : e.to === 'price' ? `price|${e.fn}` : `${e.to}|${e.fn}|${e.args}`
-  replay.set(key, JSON.stringify(e.result))
+  replay.set(keyOf(e), JSON.stringify(e.result))
 }
 
 const file = await runLedger({
