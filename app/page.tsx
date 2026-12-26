@@ -18,8 +18,12 @@ import {
 } from "../lib/store";
 import {
   CHAIN_KEYS,
+  openBaseChain,
   runLedger,
+  type NftOut,
 } from "../lib/ledger/engine";
+import { discoverOwned } from "../lib/ledger/discover";
+import { compose } from "../lib/ledger/compose";
 import { Modal } from "./_components/modal";
 import { SupportModal } from "./support-modal";
 import { fmtUsdc } from "../lib/format";
@@ -271,18 +275,33 @@ export default function Page() {
 
       const controller = new AbortController();
       abortRef.current = controller;
+      const signal = controller.signal;
 
-      const ledger = await runLedger({
-        address: currentAddress,
-        year: targetYear,
-        key: currentKey,
-        chainFilter: CHAIN_KEYS,
-        signal: controller.signal,
-        onProgress: (event) => {
-          if (controller.signal.aborted) return;
-          pushLine(event.line);
-        },
-      });
+      const base = await openBaseChain(currentKey, { signal });
+      const discovery = await discoverOwned(base, currentAddress, signal);
+      if (!discovery.ids.length) throw new Error("no sAERO for this address");
+      console.log('discovered ids', discovery.ids);
+
+      const reports: NftOut[][] = [];
+      for (let i = 0; i < discovery.ids.length; i++) {
+        if (signal.aborted) throw new DOMException('cancelled', 'AbortError');
+        const tokenId = discovery.ids[i]!;
+        const prefix = `[${i + 1}/${discovery.ids.length}] #${tokenId}`;
+        const file = await runLedger({
+          tokenIds: [tokenId],
+          year: targetYear,
+          key: currentKey,
+          chainFilter: CHAIN_KEYS,
+          signal,
+          onProgress: (event) => {
+            if (signal.aborted) return;
+            pushLine(`${prefix} ${event.line}`);
+          },
+        });
+        reports.push(file.nfts);
+      }
+
+      const ledger = compose(reports, currentAddress, targetYear, discovery);
 
       await putSnapshot({ year: targetYear, data: ledger });
       await putYear({
@@ -637,6 +656,14 @@ export default function Page() {
         </section>
 
         <section className="mt-6">
+          <div className="mb-3">
+            <Link
+              href="/nft/"
+              className="inline-flex items-center gap-1 text-xs font-medium text-brand-40 underline-offset-2 transition-colors hover:underline"
+            >
+              Analyze a token id →
+            </Link>
+          </div>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-xl font-semibold tracking-tight">

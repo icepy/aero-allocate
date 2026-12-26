@@ -21,8 +21,8 @@ const { values, positionals } = parseArgs({
 const address = positionals[0]
 const year = Number(values.year)
 const tokenIds = values.tokenIds?.split(',').filter(Boolean)
-if (!year || (!address && !tokenIds?.length)) {
-  console.error('usage: build-ledger [address] --year=YYYY [--tokenIds=1,2]')
+if (!year || !tokenIds?.length) {
+  console.error('usage: build-ledger [address] --year=YYYY --tokenIds=1,2')
   process.exit(1)
 }
 const key = process.env.ALCHEMY_KEY
@@ -41,7 +41,7 @@ if (values.replay) {
 
 const entries: RecordEntry[] = []
 const file = await runLedger({
-  address, year, key: key ?? (values.replay ? 'replay' : ''),
+  year, key: key ?? (values.replay ? 'replay' : ''),
   chainFilter: values.chain?.split(','),
   monthFilter: values.month,
   limit: values.limit ? Number(values.limit) : undefined,

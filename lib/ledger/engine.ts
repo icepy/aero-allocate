@@ -5,16 +5,15 @@ import {
   decodeFunctionResult,
   formatUnits,
   parseAbi,
-  getAddress,
 } from 'viem'
 
-const VOTING_ESCROW = '0xBF7977E1521e9a3032bf7243Ee4712f311f13915' as const
+export const VOTING_ESCROW = '0xBF7977E1521e9a3032bf7243Ee4712f311f13915' as const
 const ZERO_GAUGE = '0x0000000000000000000000000000000000000000'
 const FEE_PRECISION = 10n ** 24n
 const PRECISION = 10n ** 18n
 const LAUNCH_TS = Math.floor(Date.UTC(2026, 9, 21) / 1000)
 const BATCH_SIZE = 25
-const CONCURRENCY = 3
+const CONCURRENCY = 1
 const FAR = Number.MAX_SAFE_INTEGER
 
 const STABLES = new Set([
@@ -39,9 +38,6 @@ const NETWORKS: { key: ChainKey; host: string; registry: `0x${string}` }[] = [
 export const CHAIN_KEYS = NETWORKS.map((n) => n.key)
 
 const abi = parseAbi([
-  'function balanceOf(address) view returns (uint256)',
-  'function tokenOfOwnerByIndex(address,uint256) view returns (uint256)',
-  'function ownerOf(uint256) view returns (address)',
   'function allocatedGauges(uint256) view returns (address[])',
   'function allocations(uint256,address) view returns (uint128)',
   'function gaugeFactories() view returns (address[])',
@@ -135,7 +131,7 @@ export interface NftOut {
 }
 
 export interface LedgerFile {
-  address: string
+  address?: string
   year: number
   generatedAt: string
   nfts: NftOut[]
@@ -172,13 +168,12 @@ type ProgressInput = Omit<ProgressEvent, 'line'>
 export interface RecordEntry { to: string; fn: string; args: string; result: any }
 
 export interface RunOptions {
-  address?: string
   year: number
   key: string
   chainFilter?: string[]
   monthFilter?: string
   limit?: number
-  tokenIds?: string[]
+  tokenIds: string[]
   signal?: AbortSignal
   onProgress?: (e: ProgressEvent) => void
   /** 单条 RPC 失败日志 */
@@ -278,7 +273,7 @@ interface Pending {
   reject: (e: any) => void
 }
 
-class Chain {
+export class Chain {
   cfg: { key: ChainKey; host: string; registry: string }
   rpc: string
   pending: Pending[] = []
@@ -295,7 +290,7 @@ class Chain {
   record?: (e: RecordEntry) => void
   replay?: Map<string, string>
 
-  constructor(cfg: { key: ChainKey; host: string; registry: string }, key: string, opts: RunOptions) {
+  constructor(cfg: { key: ChainKey; host: string; registry: string }, key: string, opts: Partial<RunOptions>) {
     this.cfg = cfg
     this.rpc = `https://${cfg.host}.g.alchemy.com/v2/${key}`
     this.signal = opts.signal
@@ -431,6 +426,13 @@ class Chain {
   }
 }
 
+export async function openBaseChain(key: string, opts: Partial<RunOptions> = {}): Promise<Chain> {
+  const cfg = NETWORKS.find((n) => n.key === 'base')!
+  const ch = new Chain(cfg, key, { ...opts, year: opts.year ?? 0, key: opts.key ?? key })
+  await ch.init()
+  return ch
+}
+
 // ---------- 元数据 / 价格 ----------
 
 const metaCache = new Map<string, Promise<{ symbol: string; decimals: number }>>()
@@ -483,7 +485,6 @@ interface NftState {
 
 export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
   const emit = makeEmit(opts.onProgress)
-  const address = opts.address ? getAddress(opts.address) : undefined
   const year = opts.year
   if (!opts.key) throw new Error('missing Alchemy key')
   if (!year) throw new Error('missing year')
@@ -521,41 +522,31 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
   // 枚举 NFT
   emit({ phase: 'init', message: 'enumerating NFTs' })
   const ids = new Set<string>()
-  if (address) {
-    const bal = await base.read(VOTING_ESCROW, 'balanceOf', [address])
-    const n = Number(bal ?? 0n)
-    for (let i = 0; i < n; i++) {
-      const id = await base.read(VOTING_ESCROW, 'tokenOfOwnerByIndex', [address, BigInt(i)])
-      if (id != null) ids.add(id.toString())
-    }
-  }
   for (const id of extraIds) ids.add(BigInt(id).toString())
-  if (!ids.size) throw new Error(address ? 'no sAERO for this address' : 'no tokenId given')
+  if (!ids.size) throw new Error('no tokenId given')
 
   const heldMap = new Map<string, boolean | null>()
-  for (const idStr of ids) {
-    if (!address) { heldMap.set(idStr, null); continue }
-    const owner = await base.read(VOTING_ESCROW, 'ownerOf', [BigInt(idStr)])
-    heldMap.set(idStr, (owner ?? '').toLowerCase() === address.toLowerCase())
-  }
+  for (const idStr of ids) heldMap.set(idStr, null)
 
   // 扫描
   emit({ phase: 'scan', message: 'scanning voted gauges' })
   const hits: Hit[] = []
   for (const ch of chains) {
-    const factories = ((await ch.read(ch.cfg.registry, 'gaugeFactories')) ?? []) as string[]
+    const factories = (await ch.call(ch.cfg.registry, 'gaugeFactories')) as string[]
     const gauges = new Set<string>()
     for (const f of factories) {
       const list = ((await ch.read(ch.cfg.registry, 'factoryToGauges', [f])) ?? []) as string[]
       for (const g of list) gauges.add(g)
     }
+    emit({ phase: 'scan', chain: ch.cfg.key, message: `gauges ${gauges.size} ids ${[...ids].map((i) => `#${i}`).join(',')}` })
     let seen = 0, found = 0
     for (const gauge of gauges) {
       assertLive(signal)
       seen++
-      const vrm = await ch.read(ch.cfg.registry, 'gaugeToRewards', [gauge])
+      const vrm = await ch.call(ch.cfg.registry, 'gaugeToRewards', [gauge])
       if (!vrm || vrm === ZERO_GAUGE) continue
       for (const idStr of ids) {
+        if (opts.debug) emit({ phase: 'scan', chain: ch.cfg.key, tokenId: idStr, gauge, message: 'check' })
         const idx = await ch.read(vrm, 'userRewardCheckpointIndex', [BigInt(idStr)])
         if (!idx || idx === 0n) continue
         const last = normPoint(await ch.read(vrm, 'userRewardPointHistory', [BigInt(idStr), idx]))
@@ -564,6 +555,7 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
         const target = await ch.read(ch.cfg.registry, 'gaugeToTarget', [gauge])
         const pool = target && target !== ZERO_GAUGE ? target : gauge
         const sym = await pairLabel(ch, t0, t1)
+        emit({ phase: 'scan', chain: ch.cfg.key, tokenId: idStr, gauge, symbol: sym, message: 'hit' })
         hits.push({ ch, tokenId: idStr, gauge, vrm, pool, t0, t1, sym, idx, last })
         found++
       }
@@ -573,7 +565,7 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
     }
     emit({ phase: 'scan', chain: ch.cfg.key, done: gauges.size, total: gauges.size, message: `done, hits ${found}` })
   }
-  if (!hits.length) throw new Error('no gauge hits')
+  if (!hits.length) emit({ phase: 'scan', message: 'no gauge hits' })
   if (opts.limit) hits.splice(opts.limit)
 
   // 时间线
@@ -910,7 +902,6 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
   emit({ phase: 'done', message: `unpriced: ${[...unpriced].join(', ') || 'none'}` })
 
   return {
-    address: address ?? '',
     year,
     generatedAt: new Date().toISOString(),
     nfts: outNfts,
