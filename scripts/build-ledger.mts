@@ -6,7 +6,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
-import { runLedger, type RecordEntry } from '../lib/ledger/engine.ts'
+import { runLedger, type RecordEntry } from '../lib/ledger/engine'
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -20,7 +20,11 @@ const { values, positionals } = parseArgs({
 
 const address = positionals[0]
 const year = Number(values.year)
-if (!address || !year) { console.error('usage: build-ledger <address> --year=YYYY'); process.exit(1) }
+const tokenIds = values.tokenIds?.split(',').filter(Boolean)
+if (!year || (!address && !tokenIds?.length)) {
+  console.error('usage: build-ledger [address] --year=YYYY [--tokenIds=1,2]')
+  process.exit(1)
+}
 const key = process.env.ALCHEMY_KEY
 if (!key && !values.replay) { console.error('missing ALCHEMY_KEY'); process.exit(1) }
 
@@ -41,7 +45,7 @@ const file = await runLedger({
   chainFilter: values.chain?.split(','),
   monthFilter: values.month,
   limit: values.limit ? Number(values.limit) : undefined,
-  tokenIds: values.tokenIds?.split(','),
+  tokenIds,
   replay,
   record: values.record ? (e) => entries.push(e) : undefined,
   debug: values.debug,
@@ -49,7 +53,7 @@ const file = await runLedger({
 })
 
 await fs.mkdir(OUT_DIR, { recursive: true })
-const out = path.join(OUT_DIR, `ledger-${address.toLowerCase()}-${stamp()}.json`)
+const out = path.join(OUT_DIR, `ledger-${address ? address.toLowerCase() : 'token'}-${stamp()}.json`)
 await fs.writeFile(out, JSON.stringify(file, null, 2))
 
 if (values.record) await fs.writeFile(values.record, JSON.stringify(entries, null, 2))

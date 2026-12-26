@@ -92,7 +92,7 @@ Outputs are written to `scripts/data/`: the ledger as `ledger-<address>-<timesta
 Other scripts:
 
 - `scripts/check-engine.mts` — sanity-check the TypeScript ledger engine.
-- `scripts/verify-math.mjs` — verify reward math against known values.
+- `scripts/verify-math.mts` — verify reward math against known values. 本脚本只做解码交叉验证，不校验账本金额。
 
 ---
 

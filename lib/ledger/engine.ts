@@ -1,6 +1,4 @@
 // lib/ledger/engine.ts
-// 端口自 scripts/build-ledger.mjs，算法一致；只换存储、日志与退出方式。
-// 不含 trace 模式，trace 继续在 CLI 里用。
 
 import {
   encodeFunctionData,
@@ -127,7 +125,7 @@ export interface MonthOut {
 
 export interface NftOut {
   tokenId: string
-  held: boolean
+  held: boolean | null
   claimed: boolean
   verified: boolean
   suspect: boolean
@@ -174,7 +172,7 @@ type ProgressInput = Omit<ProgressEvent, 'line'>
 export interface RecordEntry { to: string; fn: string; args: string; result: any }
 
 export interface RunOptions {
-  address: string
+  address?: string
   year: number
   key: string
   chainFilter?: string[]
@@ -476,7 +474,7 @@ interface Hit {
 
 interface NftState {
   tokenId: string
-  held: boolean
+  held: boolean | null
   claimed: boolean
   months: Map<string, { coarse: boolean; totalPower: bigint; assignedWeighted: bigint; pools: PoolRaw[]; totals: Map<string, bigint> }>
   contractTotal: Map<string, bigint>
@@ -485,7 +483,7 @@ interface NftState {
 
 export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
   const emit = makeEmit(opts.onProgress)
-  const address = getAddress(opts.address)
+  const address = opts.address ? getAddress(opts.address) : undefined
   const year = opts.year
   if (!opts.key) throw new Error('missing Alchemy key')
   if (!year) throw new Error('missing year')
@@ -523,17 +521,20 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
   // 枚举 NFT
   emit({ phase: 'init', message: 'enumerating NFTs' })
   const ids = new Set<string>()
-  const bal = await base.read(VOTING_ESCROW, 'balanceOf', [address])
-  const n = Number(bal ?? 0n)
-  for (let i = 0; i < n; i++) {
-    const id = await base.read(VOTING_ESCROW, 'tokenOfOwnerByIndex', [address, BigInt(i)])
-    if (id != null) ids.add(id.toString())
+  if (address) {
+    const bal = await base.read(VOTING_ESCROW, 'balanceOf', [address])
+    const n = Number(bal ?? 0n)
+    for (let i = 0; i < n; i++) {
+      const id = await base.read(VOTING_ESCROW, 'tokenOfOwnerByIndex', [address, BigInt(i)])
+      if (id != null) ids.add(id.toString())
+    }
   }
   for (const id of extraIds) ids.add(BigInt(id).toString())
-  if (!ids.size) throw new Error('no sAERO for this address')
+  if (!ids.size) throw new Error(address ? 'no sAERO for this address' : 'no tokenId given')
 
-  const heldMap = new Map<string, boolean>()
+  const heldMap = new Map<string, boolean | null>()
   for (const idStr of ids) {
+    if (!address) { heldMap.set(idStr, null); continue }
     const owner = await base.read(VOTING_ESCROW, 'ownerOf', [BigInt(idStr)])
     heldMap.set(idStr, (owner ?? '').toLowerCase() === address.toLowerCase())
   }
@@ -610,7 +611,7 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
   for (const idStr of ids) {
     const nft: NftState = {
       tokenId: idStr,
-      held: heldMap.get(idStr) ?? false,
+      held: heldMap.get(idStr) ?? null,
       claimed: false,
       months: new Map(),
       contractTotal: bucket(),
@@ -909,7 +910,7 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
   emit({ phase: 'done', message: `unpriced: ${[...unpriced].join(', ') || 'none'}` })
 
   return {
-    address,
+    address: address ?? '',
     year,
     generatedAt: new Date().toISOString(),
     nfts: outNfts,

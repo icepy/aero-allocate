@@ -30,7 +30,7 @@ type MonthData = {
 
 type NftData = {
   tokenId: string;
-  held: boolean;
+  held: boolean | null;
   claimed: boolean;
   verified: boolean;
   suspect: boolean;
@@ -740,7 +740,7 @@ function NftCard({
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-semibold">#{nft.tokenId}</span>
         <div className="flex flex-wrap items-center justify-end gap-1">
-          {nft.held && <Badge tone="muted">Held</Badge>}
+          {nft.held === true && <Badge tone="muted">Held</Badge>}
           {nft.claimed ? (
             <Badge tone="muted">Claimed</Badge>
           ) : (
@@ -1114,7 +1114,7 @@ export function LedgerView({ year }: { year: string }) {
                             <h3 className="text-base font-semibold">
                               #{selected.nft.tokenId} Allocation Details
                             </h3>
-                            {selected.nft.held && <Badge tone="muted">Held</Badge>}
+                            {selected.nft.held === true && <Badge tone="muted">Held</Badge>}
                             {selected.nft.claimed ? (
                               <Badge tone="muted">Claimed</Badge>
                             ) : (

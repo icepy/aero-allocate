@@ -1,15 +1,14 @@
 import fs from 'node:fs/promises'
 import { runLedger } from '../lib/ledger/engine'
-import { SAMPLE_ADDRESS, SAMPLE_TOKEN_ID } from '../test/fixtures/sample'
+import { SAMPLE_TOKEN_ID } from '../test/fixtures/sample'
 
-const ADDR = process.env.FIX_ADDR ?? SAMPLE_ADDRESS
 const TOKEN = process.env.FIX_TOKEN ?? SAMPLE_TOKEN_ID
 
 const KEY = process.env.ALCHEMY_KEY
 if (!KEY) { console.error('missing ALCHEMY_KEY'); process.exit(1) }
 const entries: any[] = []
 const file = await runLedger({
-  address: ADDR, year: 2026, key: KEY,
+  year: 2026, key: KEY,
   chainFilter: ['base'], monthFilter: '2026-12', tokenIds: [TOKEN],
   record: (e) => entries.push(e), onProgress: () => {},
 })

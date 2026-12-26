@@ -1,16 +1,14 @@
-#!/usr/bin/env node
-// scripts/verify-math.mjs
-// Read-only verification of 2026-12 gauge 0xFc8922E268CCcbe8160e5C1AD546Af9705Cf0A61 on #1024 / #2184 weights and supply
-// Usage: node --env-file=.env scripts/verify-math.mjs
+// scripts/verify-math.mts
+// Read-only verification of gauge weights and supply from the latest scripts/data/ledger-*.json
+// Usage: npx tsx --env-file=.env scripts/verify-math.mts
 
 import fs from 'node:fs/promises'
+import path from 'node:path'
 import { encodeFunctionData, decodeFunctionResult, parseAbi } from 'viem'
+import type { LedgerFile, PoolOut } from '../lib/ledger/engine'
 
 const REGISTRY = '0x7b2A2c12dC5Ea2a31455952a05031C3E4BB28F3E'
-const GAUGE = '0xFc8922E268CCcbe8160e5C1AD546Af9705Cf0A61'
-const LEDGER = 'public/data/ledger-0x14a311b2ba1927af0541687178593544cef8cd58-2026.json'
 const MONTH = '2026-12'
-const TOKEN_IDS = ['2059']
 const BATCH_SIZE = 25
 const CONCURRENCY = 3
 
@@ -25,19 +23,29 @@ const abi = parseAbi([
   'function supplyAt(uint256) view returns (uint256)',
 ])
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-const pick = (p, i, name) => (p == null ? null : Array.isArray(p) ? p[i] : p[name])
-const big = (v, d = 0n) => { try { return v == null ? d : BigInt(v) } catch { return d } }
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+const pick = (p: any, i: number, name: string) => (p == null ? null : Array.isArray(p) ? p[i] : p[name])
+const big = (v: any, d = 0n): bigint => { try { return v == null ? d : BigInt(v) } catch { return d } }
+
+interface PendingCall {
+  to: string
+  data: `0x${string}`
+  functionName: string
+  resolve: (v: any) => void
+  reject: (e: any) => void
+}
 
 class Chain {
-  constructor(rpc) {
+  rpc: string
+  pending: PendingCall[] = []
+  inflight = 0
+  id = 1
+  timer: ReturnType<typeof setTimeout> | null = null
+  block: string | null = null
+  cache = new Map<string, Promise<any>>()
+
+  constructor(rpc: string) {
     this.rpc = rpc
-    this.pending = []
-    this.inflight = 0
-    this.id = 1
-    this.timer = null
-    this.block = null
-    this.cache = new Map()
   }
 
   async init() {
@@ -45,7 +53,7 @@ class Chain {
     console.log(`[base] 初始化 OK block=${this.block}`)
   }
 
-  async raw(method, params) {
+  async raw(method: string, params: any[]): Promise<any> {
     for (let i = 0; i < 5; i++) {
       const r = await fetch(this.rpc, {
         method: 'POST', headers: { 'content-type': 'application/json' },
@@ -62,19 +70,19 @@ class Chain {
     throw new Error(`${method}: 重试耗尽`)
   }
 
-  call(to, functionName, args = []) {
-    const data = encodeFunctionData({ abi, functionName, args })
+  call(to: string, functionName: string, args: any[] = []): Promise<any> {
+    const data = encodeFunctionData({ abi, functionName, args } as any)
     return new Promise((resolve, reject) => {
       this.pending.push({ to, data, functionName, resolve, reject })
-      if (this.pending.length >= BATCH_SIZE) this.flush()
-      else if (!this.timer) this.timer = setTimeout(() => this.flush(), 5)
+      if (this.pending.length >= BATCH_SIZE) void this.flush()
+      else if (!this.timer) this.timer = setTimeout(() => void this.flush(), 5)
     })
   }
 
   async flush() {
-    clearTimeout(this.timer); this.timer = null
+    if (this.timer) { clearTimeout(this.timer); this.timer = null }
     if (this.inflight >= CONCURRENCY || !this.pending.length) {
-      if (this.pending.length) this.timer = setTimeout(() => this.flush(), 20)
+      if (this.pending.length) this.timer = setTimeout(() => void this.flush(), 20)
       return
     }
     const batch = this.pending.splice(0, BATCH_SIZE)
@@ -86,45 +94,74 @@ class Chain {
       })
       if (!r.ok) throw new Error(`HTTP ${r.status}`)
       const arr = await r.json()
-      const byId = new Map((Array.isArray(arr) ? arr : [arr]).map((x) => [x.id, x]))
+      const byId = new Map<number, any>((Array.isArray(arr) ? arr : [arr]).map((x: any) => [x.id, x]))
       for (let i = 0; i < batch.length; i++) {
-        const it = batch[i], res = byId.get(i)
+        const it = batch[i]!, res = byId.get(i)
         if (!res) { it.reject(new Error('无响应')); continue }
         if (res.error) { it.reject(new Error(res.error.message)); continue }
-        try { it.resolve(decodeFunctionResult({ abi, functionName: it.functionName, data: res.result })) } catch (e) { it.reject(e) }
+        try { it.resolve(decodeFunctionResult({ abi, functionName: it.functionName, data: res.result } as any)) } catch (e) { it.reject(e) }
       }
     } catch (e) {
       for (const it of batch) it.reject(e)
     } finally {
       this.inflight--
-      if (this.pending.length) this.flush()
+      if (this.pending.length) void this.flush()
     }
   }
 
-  async read(to, functionName, args = []) {
+  async read(to: string, functionName: string, args: any[] = []): Promise<any> {
     const key = `${to}:${functionName}:${args.join(',')}`
-    if (this.cache.has(key)) return this.cache.get(key)
+    const hit = this.cache.get(key)
+    if (hit) return hit
     const p = this.call(to, functionName, args).catch(() => null)
     this.cache.set(key, p)
     return p
   }
 }
 
-const ledger = JSON.parse(await fs.readFile(LEDGER, 'utf8'))
+const DATA_DIR = path.join('scripts', 'data')
+const files = (await fs.readdir(DATA_DIR).catch(() => [] as string[]))
+  .filter((f) => f.startsWith('ledger-') && f.endsWith('.json'))
+  .sort()
+  .reverse()
+if (!files.length) {
+  console.error('缺少 scripts/data/ledger-*.json，请先运行 build-ledger')
+  process.exit(1)
+}
+const ledgerPath = path.join(DATA_DIR, files[0]!)
+const ledger = JSON.parse(await fs.readFile(ledgerPath, 'utf8')) as LedgerFile
+console.log(`ledger=${ledgerPath}`)
+
+const wethAmount = (p: PoolOut) => {
+  const w = p.yourFees?.find((x) => x.symbol === 'WETH')?.amount
+  return w == null ? 0 : Number(w)
+}
+
+const targets: { tokenId: string; gauge: string; pool: PoolOut }[] = []
+for (const nft of ledger.nfts) {
+  const pools = nft.months?.[MONTH]?.pools ?? []
+  if (!pools.length) continue
+  const pool = pools.reduce((best, p) => (wethAmount(p) > wethAmount(best) ? p : best), pools[0]!)
+  targets.push({ tokenId: nft.tokenId, gauge: pool.gauge, pool })
+}
+if (!targets.length) {
+  console.error(`账本中没有 ${MONTH} 的池子`)
+  process.exit(1)
+}
+
 const ch = new Chain(RPC)
 await ch.init()
 
-const vrm = await ch.read(REGISTRY, 'gaugeToRewards', [GAUGE])
-if (!vrm) { console.error('gaugeToRewards 失败'); process.exit(1) }
-console.log(`gauge=${GAUGE} vrm=${vrm}`)
-
 let pass = 0, fail = 0
-const rows = []
-for (const tokenId of TOKEN_IDS) {
-  const nft = ledger.nfts.find((n) => n.tokenId === tokenId)
-  const pool = nft?.months?.[MONTH]?.pools?.find((p) => p.gauge.toLowerCase() === GAUGE.toLowerCase())
-  const your = pool?.yourFees?.find((x) => x.symbol === 'WETH')?.amount
-  const collected = pool?.poolCollectedFees?.find((x) => x.symbol === 'WETH')?.amount
+const rows: { tokenId: string; ts: number; perm: bigint; bal: bigint; bal1: bigint; supply: bigint; A: number | null; ws: number | null }[] = []
+
+for (const { tokenId, gauge, pool } of targets) {
+  const vrm = await ch.read(REGISTRY, 'gaugeToRewards', [gauge])
+  if (!vrm) { console.error(`gaugeToRewards 失败 gauge=${gauge}`); process.exit(1) }
+  console.log(`gauge=${gauge} vrm=${vrm}`)
+
+  const your = pool.yourFees?.find((x) => x.symbol === 'WETH')?.amount
+  const collected = pool.poolCollectedFees?.find((x) => x.symbol === 'WETH')?.amount
   const A = your != null && collected != null && Number(collected) !== 0 ? Number(your) / Number(collected) : null
 
   const idx = await ch.read(vrm, 'userRewardCheckpointIndex', [BigInt(tokenId)])

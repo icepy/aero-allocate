@@ -1,8 +1,7 @@
 import fs from 'node:fs/promises'
 import { runLedger } from '../lib/ledger/engine'
-import { SAMPLE_ADDRESS, SAMPLE_TOKEN_ID } from '../test/fixtures/sample'
+import { SAMPLE_TOKEN_ID } from '../test/fixtures/sample'
 
-const ADDR = process.env.FIX_ADDR ?? SAMPLE_ADDRESS
 const TOKEN = process.env.FIX_TOKEN ?? SAMPLE_TOKEN_ID
 
 const entries: any[] = JSON.parse(await fs.readFile(`test/fixtures/token-${TOKEN}-2026-12.rpc.json`, 'utf8'))
@@ -13,7 +12,7 @@ for (const e of entries) {
 }
 
 const file = await runLedger({
-  address: ADDR, year: 2026, key: 'replay',
+  year: 2026, key: 'replay',
   chainFilter: ['base'], monthFilter: '2026-12', tokenIds: [TOKEN],
   replay, onProgress: () => {},
 })
