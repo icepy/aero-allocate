@@ -133,9 +133,17 @@ function StatusBadge({ status }: { status: string }) {
       ? "bg-green-50/10 text-green-50"
       : status === "syncing"
         ? "bg-amber-50/10 text-amber-50"
-        : "bg-red-50/10 text-red-50";
+        : status === "stale"
+          ? "bg-slate-400/15 text-slate-400"
+          : "bg-red-50/10 text-red-50";
   const label =
-    status === "ready" ? "Synced" : status === "syncing" ? "Syncing" : "Failed";
+    status === "ready"
+      ? "Synced"
+      : status === "syncing"
+        ? "Syncing"
+        : status === "stale"
+          ? "Interrupted"
+          : "Failed";
   return (
     <span
       className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${cls}`}
@@ -191,6 +199,27 @@ export default function Page() {
       setYears(list);
       setYear(currentYear);
       setLoaded(true);
+
+      // A freshly opened page cannot have a live sync, so any "syncing"
+      // record is left over from an interrupted run.
+      const interrupted = records.filter((r) => r.status === "syncing");
+      if (interrupted.length > 0) {
+        try {
+          for (const r of interrupted) {
+            await putYear({ ...r, status: "stale" });
+          }
+          if (!cancelled) setYearRecords(await listYears());
+        } catch {
+          // ignore persistence failure; the record stays as-is
+        }
+      }
+
+      bufRef.current = [];
+      if (rafRef.current != null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      setLines([]);
     }
     void load();
     return () => {
@@ -255,19 +284,24 @@ export default function Page() {
     }
   };
 
-  async function handleSync(addressOverride?: string) {
+  async function handleSync(addressOverride?: string, yearOverride?: number) {
     if (syncingRef.current) return;
     const currentKey = key;
     const currentAddress = addressOverride ?? address;
     if (!currentKey || !currentAddress) return;
 
-    const targetYear = year;
+    const targetYear = yearOverride ?? year;
     syncingRef.current = true;
     setSyncing(true);
     setSyncError("");
     setSyncNotice("");
     bufRef.current = [];
     setLines([]);
+
+    const onPageHide = () => {
+      void putYear({ year: targetYear, status: "stale" }).catch(() => {});
+    };
+    window.addEventListener("pagehide", onPageHide);
 
     try {
       await putYear({ year: targetYear, status: "syncing" });
@@ -324,6 +358,7 @@ export default function Page() {
       }
       setSyncNotice("Sync interrupted. Record cleared — you can retry.");
     } finally {
+      window.removeEventListener("pagehide", onPageHide);
       abortRef.current = null;
       syncingRef.current = false;
       setSyncing(false);
@@ -656,14 +691,6 @@ export default function Page() {
         </section>
 
         <section className="mt-6">
-          <div className="mb-3">
-            <Link
-              href="/nft/"
-              className="inline-flex items-center gap-1 text-xs font-medium text-brand-40 underline-offset-2 transition-colors hover:underline"
-            >
-              Analyze a token id →
-            </Link>
-          </div>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-xl font-semibold tracking-tight">
@@ -737,15 +764,27 @@ export default function Page() {
                         View details
                       </span>
                     )}
-                    {entry.status === "ready" && (
-                      <button
-                        type="button"
-                        onClick={() => void handleRemoveYear(entry.year)}
-                        className="text-xs text-accent-50 underline-offset-2 transition-colors hover:text-red-50 hover:underline"
-                      >
-                        Delete
-                      </button>
-                    )}
+                    <div className="flex items-center gap-3">
+                      {entry.status === "stale" && (
+                        <button
+                          type="button"
+                          onClick={() => void handleSync(undefined, entry.year)}
+                          disabled={syncing}
+                          className="text-xs font-medium text-brand-40 underline-offset-2 transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          Retry
+                        </button>
+                      )}
+                      {(entry.status === "ready" || entry.status === "stale") && (
+                        <button
+                          type="button"
+                          onClick={() => void handleRemoveYear(entry.year)}
+                          className="text-xs text-accent-50 underline-offset-2 transition-colors hover:text-red-50 hover:underline"
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))}

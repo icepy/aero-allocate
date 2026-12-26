@@ -441,7 +441,6 @@ function PoolBars({ pools }: { pools: Pool[] }) {
       inc: usdOf(p.yourIncentives),
     }))
     .map((r) => ({ ...r, total: r.fees + r.inc }))
-    .filter((r) => r.total > 0)
     .sort((a, b) => b.total - a.total)
     .slice(0, 8);
   const max = Math.max(...rows.map((r) => r.total), 0);
@@ -477,7 +476,9 @@ function PoolBars({ pools }: { pools: Pool[] }) {
 }
 
 function TokenLine({ items }: { items: TokenAmount[] }) {
-  if (!items.length) return null;
+  if (!items.length) {
+    return <div className="mt-0.5 text-[10px] text-accent-50">0</div>;
+  }
   return (
     <div className="mt-0.5 text-[10px] text-accent-50">
       {items.map((item) => `${item.symbol} ${fmtAmount(item.amount)}`).join(" · ")}
@@ -490,7 +491,7 @@ function TokenTotals({ totals }: { totals: TokenAmount[] }) {
   const shown = sorted.slice(0, 8);
   const rest = sorted.length - shown.length;
   if (!sorted.length) {
-    return <div className="text-xs text-accent-50">No token data</div>;
+    return <div className="text-xs text-accent-50">0</div>;
   }
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -538,7 +539,7 @@ function mergeYearTotals(items: TokenAmount[]) {
 function YearTotals({ items }: { items: TokenAmount[] }) {
   const rows = mergeYearTotals(items);
   if (!rows.length) {
-    return <div className="text-xs text-accent-50">No token data</div>;
+    return <div className="text-xs text-accent-50">0</div>;
   }
   return (
     <div className="overflow-x-auto">
@@ -741,9 +742,9 @@ export function LedgerView({ year }: { year: string }) {
           chainMap.set(p.chain, cur);
         }
       }
-      const chains = [...chainMap.values()]
-        .filter((c) => c.fees + c.inc > 0)
-        .sort((a, b) => b.fees + b.inc - (a.fees + a.inc));
+      const chains = [...chainMap.values()].sort(
+        (a, b) => b.fees + b.inc - (a.fees + a.inc),
+      );
       return { key: m.key, label: m.label, fees, inc, chains };
     });
   }, [ledger, months]);
@@ -757,7 +758,6 @@ export function LedgerView({ year }: { year: string }) {
     }
     return [...map.entries()]
       .map(([chain, value]) => ({ chain, value }))
-      .filter((x) => x.value > 0)
       .sort((a, b) => b.value - a.value);
   }, [selected]);
 

@@ -23,9 +23,11 @@ const SCHEMA: StoreSchema[] = [
 const META_KEY = "alchemyKey";
 const META_ADDRESS = "currentAddress";
 
+export type YearStatus = "syncing" | "ready" | "stale" | "failed";
+
 export type YearRecord = {
   year: number;
-  status: string;
+  status: YearStatus | string;
   generatedAt?: string;
   totalUsdc?: number;
 };

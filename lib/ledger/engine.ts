@@ -9,7 +9,6 @@ import {
 
 export const VOTING_ESCROW = '0xBF7977E1521e9a3032bf7243Ee4712f311f13915' as const
 const ZERO_GAUGE = '0x0000000000000000000000000000000000000000'
-const FEE_PRECISION = 10n ** 24n
 const PRECISION = 10n ** 18n
 const LAUNCH_TS = Math.floor(Date.UTC(2026, 9, 21) / 1000)
 const BATCH_SIZE = 25
@@ -52,6 +51,7 @@ const abi = parseAbi([
   'function userRewardPointHistory(uint256,uint256) view returns (int128 bias, int128 slope, uint48 ts, uint128 permanent)',
   'function balanceOfNFTAt(uint256,uint256) view returns (uint256)',
   'function supplyAt(uint256) view returns (uint256)',
+  'function feeRewardPerVotingPower() view returns (uint256,uint256,uint256,uint256)',
   'function feeRewardPerVotingPowerAt(uint256) view returns (uint256,uint256,uint256,uint256)',
   'function incentiveCount() view returns (uint256)',
   'function incentive(uint256) view returns (address token, uint256 amount, uint256 rate, uint48 start, uint48 end, address creator)',
@@ -233,7 +233,7 @@ const toStored = (p: PoolRaw): PoolStored => ({
   incPool: mapToArr(p.incPool), incShare: mapToArr(p.incShare),
 })
 function addTo(map: Map<string, bigint>, token: string, amount: bigint) {
-  if (!token || amount <= 0n) return
+  if (!token || amount < 0n) return
   map.set(token, (map.get(token) ?? 0n) + amount)
 }
 
@@ -246,6 +246,17 @@ async function binSearch(ch: Chain, vrm: string, targetTs: number, hi: number) {
     else lo = mid + 1
   }
   return lo
+}
+
+async function atOrBefore(ch: Chain, vrm: string, targetTs: number, hi: number) {
+  let lo = 0, h = hi, ans = -1
+  while (lo <= h) {
+    const mid = lo + Math.floor((h - lo) / 2)
+    const p = await ch.read(vrm, 'globalRewardPointHistory', [BigInt(mid)])
+    if ((globalTs(p) ?? 0) <= targetTs) { ans = mid; lo = mid + 1 }
+    else h = mid - 1
+  }
+  return ans
 }
 
 export function weightAt(points: { ts: number; bias: bigint; slope: bigint; permanent: bigint }[], t: number): bigint {
@@ -577,7 +588,13 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
       if (p) points.push(p)
     }
     h.points = points
-    h.hi = Number((await h.ch.read(h.vrm, 'globalCheckpointIndex')) ?? 0n)
+    const hiRaw = await h.ch.read(h.vrm, 'globalCheckpointIndex')
+    const hi = hiRaw == null ? null : Number(hiRaw)
+    if (hi == null || hi === 0) {
+      emit({ phase: 'months', chain: h.ch.cfg.key, tokenId: h.tokenId, gauge: h.gauge, message: `globalCheckpointIndex=${hi}` })
+      if (hi === 0) throw new Error(`globalCheckpointIndex=0 for #${h.tokenId} ${h.gauge}`)
+    }
+    h.hi = hi ?? 0
     const segs: NonNullable<Hit['segs']> = []
     for (let i = 0; i < points.length; i++) {
       const p = points[i]!
@@ -634,11 +651,30 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
     tokenChain.set(h.t1, h.ch.cfg.key)
     emit({ phase: 'months', chain: h.ch.cfg.key, tokenId: h.tokenId, gauge: h.gauge, symbol: h.sym, done: hi_i + 1, total: hits.length })
 
+    const meta0 = await tokenMeta(h.ch, h.t0)
+    const meta1 = await tokenMeta(h.ch, h.t1)
+    const divisor0 = 10n ** BigInt(18 + meta0.decimals)
+    const divisor1 = 10n ** BigInt(18 + meta1.decimals)
+    const rawDec0 = await h.ch.read(h.t0, 'decimals')
+    const rawDec1 = await h.ch.read(h.t1, 'decimals')
+    const dec0 = rawDec0 == null ? null : Number(rawDec0)
+    const dec1 = rawDec1 == null ? null : Number(rawDec1)
+
+    const fs = await h.ch.read(h.vrm, 'feeClaimState', [BigInt(h.tokenId)])
+    emit({
+      phase: 'months', chain: h.ch.cfg.key, tokenId: h.tokenId, gauge: h.gauge, symbol: h.sym,
+      message: `feeClaimState raw=${JSON.stringify(fs, (_k, v) => (typeof v === 'bigint' ? v.toString() : v))}`,
+    })
+    const fs0 = fs ? Number(fs[0]) : 0
+    if (fs && Number(fs[0]) > 0) nft.claimed = true
+    let baseIdx = fs0 > h.hi! ? h.hi! : fs0
+
     for (const mo of monthStarts) {
       if (mo.end <= LAUNCH_TS) continue
       const rec = nft.months.get(mo.label)!
 
       const collected = bucket(), share = bucket(), incPool = bucket(), incShare = bucket()
+      let active = false
       const pCount = Number((await h.ch.read(h.vrm, 'incentiveCount')) ?? 0n)
 
       const gStart = await binSearch(h.ch, h.vrm, mo.start, h.hi!)
@@ -652,19 +688,60 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
         const drop = seg.slope * BigInt(a - seg.start)
         const w = seg.permanent > 0n ? seg.permanent : (seg.bias > drop ? seg.bias - drop : 0n)
         rec.assignedWeighted += w * BigInt(b - a)
-        const i1 = await binSearch(h.ch, h.vrm, a, h.hi!)
-        const i2 = await binSearch(h.ch, h.vrm, b, h.hi!)
-        if (i2 <= i1) continue
-        const accS = accPair(await h.ch.read(h.vrm, 'feeRewardPerVotingPowerAt', [BigInt(i1)]))
-        const accE = accPair(await h.ch.read(h.vrm, 'feeRewardPerVotingPowerAt', [BigInt(i2)]))
-        if (!accS || !accE) continue
-        const d0 = accE[0] > accS[0] ? accE[0] - accS[0] : 0n
-        const d1 = accE[1] > accS[1] ? accE[1] - accS[1] : 0n
+        if (w > 0n) active = true
+        const i1 = baseIdx
+        const i2 = await atOrBefore(h.ch, h.vrm, b, h.hi!)
+        for (const idx of [0, 1, 140, 141, 142, 143]) {
+          if (idx < 0 || idx > h.hi!) continue
+          const p = await h.ch.read(h.vrm, 'globalRewardPointHistory', [BigInt(idx)])
+          const ts = globalTs(p)
+          const raw = await h.ch.read(h.vrm, 'feeRewardPerVotingPowerAt', [BigInt(idx)])
+          const vals = [0, 1, 2, 3].map((k) => (raw == null ? 'null' : String(big(pick(raw, k)))))
+          emit({
+            phase: 'months', chain: h.ch.cfg.key, tokenId: h.tokenId, gauge: h.gauge, symbol: h.sym,
+            message: `${idx} ${ts} ${vals.join(' ')}`,
+          })
+        }
+        const i1ts = i1 >= 0 ? globalTs(await h.ch.read(h.vrm, 'globalRewardPointHistory', [BigInt(i1)])) : null
+        const i2ts = i2 >= 0 ? globalTs(await h.ch.read(h.vrm, 'globalRewardPointHistory', [BigInt(i2)])) : null
+        const accS = i1 < 0 ? [0n, 0n] as BigPair : accPair(await h.ch.read(h.vrm, 'feeRewardPerVotingPowerAt', [BigInt(i1)]))
+        const accELive = i2 >= h.hi!
+        const accE = i2 < 0 ? [0n, 0n] as BigPair : accELive ? accPair(await h.ch.read(h.vrm, 'feeRewardPerVotingPower')) : accPair(await h.ch.read(h.vrm, 'feeRewardPerVotingPowerAt', [BigInt(i2)]))
         const supplyMid = big(await h.ch.read(h.vrm, 'supplyAt', [BigInt(Math.floor((a + b) / 2))]))
-        addTo(collected, h.t0, (d0 * supplyMid) / FEE_PRECISION)
-        addTo(collected, h.t1, (d1 * supplyMid) / FEE_PRECISION)
-        addTo(share, h.t0, (w * d0) / FEE_PRECISION)
-        addTo(share, h.t1, (w * d1) / FEE_PRECISION)
+        const supplyA = big(await h.ch.read(h.vrm, 'supplyAt', [BigInt(a)]))
+        const supplyB = big(await h.ch.read(h.vrm, 'supplyAt', [BigInt(b)]))
+        emit({
+          phase: 'months', chain: h.ch.cfg.key, tokenId: h.tokenId, gauge: h.gauge, symbol: h.sym,
+          message: `supplyAt(a=${a})=${supplyA}`,
+        })
+        emit({
+          phase: 'months', chain: h.ch.cfg.key, tokenId: h.tokenId, gauge: h.gauge, symbol: h.sym,
+          message: `supplyAt(b=${b})=${supplyB}`,
+        })
+        emit({
+          phase: 'months', chain: h.ch.cfg.key, tokenId: h.tokenId, gauge: h.gauge, symbol: h.sym,
+          message: `seg ${a}-${b} w=${w} also18=${accS && accE ? (w * (accE[0] > accS[0] ? accE[0] - accS[0] : 0n)) / 10n ** 18n : 0n} i1=${i1} i2=${i2} accS=${accS ? 'ok' : 'null'} accE=${accE ? 'ok' : 'null'} accE=${accELive ? 'live' : 'hist'} supply=${supplyMid} i1ts=${i1ts} i2ts=${i2ts} divisor0=${divisor0} divisor1=${divisor1} dec0=${dec0} dec1=${dec1} fs0=${fs0} baseIdx=${baseIdx}`,
+        })
+        if (i2 > baseIdx) baseIdx = i2
+        if (accS && accE) {
+          const d0 = accE[0] > accS[0] ? accE[0] - accS[0] : 0n
+          const d1 = accE[1] > accS[1] ? accE[1] - accS[1] : 0n
+          addTo(collected, h.t0, (d0 * supplyMid) / divisor0)
+          addTo(collected, h.t1, (d1 * supplyMid) / divisor1)
+          addTo(share, h.t0, (w * d0) / divisor0)
+          addTo(share, h.t1, (w * d1) / divisor1)
+          if (!(d0 > 0n || d1 > 0n)) {
+            emit({
+              phase: 'months', chain: h.ch.cfg.key, tokenId: h.tokenId, gauge: h.gauge, symbol: h.sym,
+              message: 'fees: no checkpoint movement',
+            })
+          }
+        } else {
+          emit({
+            phase: 'months', chain: h.ch.cfg.key, tokenId: h.tokenId, gauge: h.gauge, symbol: h.sym,
+            message: 'fees: accumulator read failed',
+          })
+        }
         for (let p = 1; p <= pCount; p++) {
           const prog = normProg(await h.ch.read(h.vrm, 'incentive', [BigInt(p)]))
           if (!prog) continue
@@ -677,7 +754,7 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
         }
       }
 
-      if (share.size || incShare.size) {
+      if (active) {
         rec.pools.push({
           chain: h.ch.cfg.key, chainId: h.ch.chainId, gauge: h.gauge, pool: h.pool, symbol: h.sym,
           collected, share, incPool, incShare,
@@ -685,11 +762,18 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
         for (const [t, v] of share) addTo(rec.totals, t, v)
         for (const [t, v] of incShare) addTo(rec.totals, t, v)
       }
+      emit({
+        phase: 'months', chain: h.ch.cfg.key, tokenId: h.tokenId, gauge: h.gauge, symbol: h.sym,
+        message: `share ${share.size} incShare ${incShare.size} collected ${collected.size}`,
+      })
     }
 
-    const fs2 = await h.ch.read(h.vrm, 'feeClaimState', [BigInt(h.tokenId)])
-    if (fs2 && Number(fs2[0]) > 0) nft.claimed = true
-    const ef = feePair(await h.ch.read(h.vrm, 'earnedFees', [BigInt(h.tokenId), 1000000n]))
+    const efRaw = await h.ch.read(h.vrm, 'earnedFees', [BigInt(h.tokenId), 1000000n])
+    emit({
+      phase: 'months', chain: h.ch.cfg.key, tokenId: h.tokenId, gauge: h.gauge, symbol: h.sym,
+      message: `earnedFees raw=${JSON.stringify(efRaw, (_k, v) => (typeof v === 'bigint' ? v.toString() : v))}`,
+    })
+    const ef = feePair(efRaw)
     if (ef) { addTo(nft.contractTotal, h.t0, ef[0]); addTo(nft.contractTotal, h.t1, ef[1]) }
     const pc2 = Number((await h.ch.read(h.vrm, 'incentiveCount')) ?? 0n)
     for (let p = 1; p <= pc2; p++) {
@@ -879,6 +963,9 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
       if (!nft.claimed && !ok) suspect = true
     }
 
+    const emptyRecon = recon.size === 0 && nft.contractTotal.size > 0 && !nft.claimed
+    if (emptyRecon) suspect = true
+
     const contractTotal: NftOut['contractTotalUnclaimed'] = []
     for (const [token, amount] of nft.contractTotal) {
       const ck = tokenChain.get(token) ?? 'base'
@@ -891,7 +978,7 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
       tokenId: nft.tokenId,
       held: nft.held,
       claimed: nft.claimed,
-      verified: contractTotal.length > 0 && !nft.claimed,
+      verified: contractTotal.length > 0 && !nft.claimed && !emptyRecon,
       suspect,
       contractTotalUnclaimed: contractTotal,
       yearTotals,
