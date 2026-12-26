@@ -132,60 +132,113 @@ const ledgerPath = path.join(DATA_DIR, files[0]!)
 const ledger = JSON.parse(await fs.readFile(ledgerPath, 'utf8')) as LedgerFile
 console.log(`ledger=${ledgerPath}`)
 
-const wethAmount = (p: PoolOut) => {
-  const w = p.yourFees?.find((x) => x.symbol === 'WETH')?.amount
-  return w == null ? 0 : Number(w)
+const priceMap = (p: PoolOut) => {
+  const m = new Map<string, number>()
+  for (const y of p.yourFees ?? []) {
+    const amt = Number(y.amount)
+    if (amt > 0 && y.usdc != null) m.set(y.token.toLowerCase(), y.usdc / amt)
+  }
+  return m
+}
+
+const poolScore = (p: PoolOut) => {
+  const prices = priceMap(p)
+  return (p.poolCollectedFees ?? []).reduce((s, x) => {
+    const usdc = (x as any).usdc
+    if (usdc != null) return s + Number(usdc)
+    const price = prices.get(x.token.toLowerCase())
+    return s + (price == null ? 0 : price * Number(x.amount))
+  }, 0)
 }
 
 const targets: { tokenId: string; gauge: string; pool: PoolOut }[] = []
 for (const nft of ledger.nfts) {
-  const pools = nft.months?.[MONTH]?.pools ?? []
+  const pools = (nft.months?.[MONTH]?.pools ?? []).filter((p) => (p.yourFees?.length ?? 0) > 0)
   if (!pools.length) continue
-  const pool = pools.reduce((best, p) => (wethAmount(p) > wethAmount(best) ? p : best), pools[0]!)
+  const pool = pools.reduce((best, p) => (poolScore(p) > poolScore(best) ? p : best), pools[0]!)
   targets.push({ tokenId: nft.tokenId, gauge: pool.gauge, pool })
 }
 if (!targets.length) {
-  console.error(`账本中没有 ${MONTH} 的池子`)
+  console.error('no pool with fees')
   process.exit(1)
+}
+
+const fmtA = (a: number | null) => (a == null ? 'null' : Math.abs(a) < 1e-4 ? a.toExponential(6) : a.toFixed(6))
+
+const aByToken = (pool: PoolOut): string => {
+  const collected = new Map<string, number>()
+  for (const c of pool.poolCollectedFees ?? []) collected.set(c.token.toLowerCase(), Number(c.amount))
+  const parts: string[] = []
+  for (const y of pool.yourFees ?? []) {
+    const c = collected.get(y.token.toLowerCase()) ?? 0
+    parts.push(`${y.symbol}=${fmtA(c !== 0 ? Number(y.amount) / c : null)}`)
+  }
+  return parts.join(',')
 }
 
 const ch = new Chain(RPC)
 await ch.init()
 
 let pass = 0, fail = 0
-const rows: { tokenId: string; ts: number; perm: bigint; bal: bigint; bal1: bigint; supply: bigint; A: number | null; ws: number | null }[] = []
+const rows: { tokenId: string; ts: number; bias: bigint; slope: bigint; perm: bigint; weight: bigint; exp0: bigint; bal0: bigint; exp1: bigint; bal1: bigint; exp3600: bigint; bal3600: bigint; supply: bigint; A: string; ws: number | null }[] = []
 
 for (const { tokenId, gauge, pool } of targets) {
   const vrm = await ch.read(REGISTRY, 'gaugeToRewards', [gauge])
   if (!vrm) { console.error(`gaugeToRewards 失败 gauge=${gauge}`); process.exit(1) }
   console.log(`gauge=${gauge} vrm=${vrm}`)
 
-  const your = pool.yourFees?.find((x) => x.symbol === 'WETH')?.amount
-  const collected = pool.poolCollectedFees?.find((x) => x.symbol === 'WETH')?.amount
-  const A = your != null && collected != null && Number(collected) !== 0 ? Number(your) / Number(collected) : null
+  const A = aByToken(pool)
 
-  const idx = await ch.read(vrm, 'userRewardCheckpointIndex', [BigInt(tokenId)])
-  const hist = await ch.read(vrm, 'userRewardPointHistory', [BigInt(tokenId), idx])
-  const perm = big(pick(hist, 3, 'permanent'))
-  const ts = Number(pick(hist, 2, 'ts'))
-  const bal = big(await ch.read(vrm, 'balanceOfNFTAt', [BigInt(tokenId), BigInt(ts)]))
+  const idx = Number(big(await ch.read(vrm, 'userRewardCheckpointIndex', [BigInt(tokenId)])))
+  const cps: { bias: bigint; slope: bigint; ts: number; perm: bigint }[] = []
+  for (let i = 1; i <= idx; i++) {
+    const hist = await ch.read(vrm, 'userRewardPointHistory', [BigInt(tokenId), BigInt(i)])
+    cps.push({
+      bias: big(pick(hist, 0, 'bias')),
+      slope: big(pick(hist, 1, 'slope')),
+      ts: Number(pick(hist, 2, 'ts')),
+      perm: big(pick(hist, 3, 'permanent')),
+    })
+  }
+  if (!cps.length) { console.error(`#${tokenId} 无检查点`); fail++; continue }
+
+  const weightOf = (p: { bias: bigint; perm: bigint }) => (p.perm > 0n ? p.perm : p.bias)
+  let chosen = cps.reduce((best, c) => (weightOf(c) > weightOf(best) ? c : best), cps[0]!)
+  if (weightOf(chosen) === 0n) {
+    console.log(`#${tokenId} no checkpoint with weight`)
+    chosen = cps[cps.length - 1]!
+  }
+
+  const { bias, slope, ts, perm } = chosen
+  const weight = weightOf(chosen)
+  let exp0: bigint, exp1: bigint, exp3600: bigint
+  if (perm > 0n) {
+    exp0 = exp1 = exp3600 = perm
+  } else {
+    exp0 = bias
+    exp1 = bias > slope ? bias - slope : 0n
+    exp3600 = bias > slope * 3600n ? bias - slope * 3600n : 0n
+  }
+  const bal0 = big(await ch.read(vrm, 'balanceOfNFTAt', [BigInt(tokenId), BigInt(ts)]))
   const bal1 = big(await ch.read(vrm, 'balanceOfNFTAt', [BigInt(tokenId), BigInt(ts + 1)]))
+  const bal3600 = big(await ch.read(vrm, 'balanceOfNFTAt', [BigInt(tokenId), BigInt(ts + 3600)]))
   const supply = big(await ch.read(vrm, 'supplyAt', [BigInt(ts)]))
-  const w = bal > 0n ? Number(bal) / 1e18 : 0
+  const w = bal0 > 0n ? Number(bal0) / 1e18 : 0
   const s = supply > 0n ? Number(supply) / 1e18 : 0
   const ws = s > 0 ? w / s : null
 
-  rows.push({ tokenId, ts, perm, bal, bal1, supply, A, ws })
+  rows.push({ tokenId, ts, bias, slope, perm, weight, exp0, bal0, exp1, bal1, exp3600, bal3600, supply, A, ws })
 }
 
-console.log('tokenId | ts | perm | balanceOfNFTAt(ts) | balanceOfNFTAt(ts+1) | supplyAt | A | w/s')
+console.log('tokenId | ts | bias | slope | perm | weight | exp0 | bal0 | exp1 | bal1 | exp3600 | bal3600 | supplyAt | A | w/s')
 for (const r of rows) {
-  console.log(`${r.tokenId} | ${r.ts} | ${r.perm} | ${r.bal} | ${r.bal1} | ${r.supply} | ${r.A == null ? 'null' : r.A.toFixed(6)} | ${r.ws == null ? 'null' : r.ws.toFixed(6)}`)
+  console.log(`${r.tokenId} | ${r.ts} | ${r.bias} | ${r.slope} | ${r.perm} | ${r.weight} | ${r.exp0} | ${r.bal0} | ${r.exp1} | ${r.bal1} | ${r.exp3600} | ${r.bal3600} | ${r.supply} | ${r.A} | ${r.ws == null ? 'null' : r.ws.toExponential(3)}`)
 }
 
 for (const r of rows) {
-  if (r.perm === r.bal || r.perm === r.bal1) { console.log(`#${r.tokenId} 权重解码 PASS`); pass++ }
-  else { console.log(`#${r.tokenId} 权重解码 FAIL 权重解码不一致`); fail++ }
+  const ok = r.bal0 === r.exp0 && r.bal1 === r.exp1 && r.bal3600 === r.exp3600
+  if (ok) { console.log(`#${r.tokenId} 有效权重 PASS`); pass++ }
+  else { console.log(`#${r.tokenId} 有效权重 FAIL exp0=${r.exp0} bal0=${r.bal0} exp1=${r.exp1} bal1=${r.bal1} exp3600=${r.exp3600} bal3600=${r.bal3600}`); fail++ }
 }
 
 console.log(`PASS ${pass} / FAIL ${fail}`)

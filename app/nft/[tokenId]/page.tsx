@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { runLedger, type NftOut } from '@/lib/ledger/engine'
+import { runLedger, type MonthOut, type NftOut } from '@/lib/ledger/engine'
 import { getKey } from '@/lib/store'
 import { NftCard } from '@/app/_components/nft-card'
 import { TokenIdForm } from '../token-id-form'
@@ -13,6 +13,30 @@ function isAbortError(err: unknown): boolean {
     (err instanceof DOMException && err.name === 'AbortError') ||
     (err instanceof Error && err.name === 'AbortError')
   )
+}
+
+function emptyMonth(): MonthOut {
+  return {
+    coarse: false,
+    idlePower: '0',
+    assignedAvg: '0',
+    pools: [],
+    totals: [],
+    totalUsdc: 0,
+  }
+}
+
+function emptyNft(tokenId: string): NftOut {
+  return {
+    tokenId,
+    held: null,
+    claimed: false,
+    verified: false,
+    suspect: false,
+    contractTotalUnclaimed: [],
+    yearTotals: [],
+    months: {},
+  }
 }
 
 export default function NftPage() {
@@ -92,8 +116,7 @@ export default function NftPage() {
           file.nfts.find((item) => item.tokenId === tokenId) ??
           file.nfts[0] ??
           null
-        if (!found) throw new Error(`No data for token #${tokenId}`)
-        setNft(found)
+        setNft(found ?? emptyNft(tokenId))
       } catch (err) {
         if (signal.aborted || isAbortError(err)) return
         setError(err instanceof Error ? err.message : String(err))
@@ -226,23 +249,19 @@ export default function NftPage() {
               </div>
             )}
 
-            {nft && latestMonth && (
+            {nft && (
               <div className="mt-4">
                 <div className="mb-2 text-xs text-accent-50">
-                  Latest month · {latestMonthKey}
+                  {latestMonth
+                    ? `Latest month · ${latestMonthKey}`
+                    : `No monthly data for #${tokenId} in ${year}`}
                 </div>
                 <NftCard
                   nft={nft}
-                  month={latestMonth}
+                  month={latestMonth ?? emptyMonth()}
                   active
                   onSelect={() => {}}
                 />
-              </div>
-            )}
-
-            {nft && !latestMonth && (
-              <div className="mt-4 rounded-2xl border border-dashed border-accent-20 py-12 text-center text-sm text-accent-50">
-                No monthly data for #{tokenId} in {year}
               </div>
             )}
           </>

@@ -43,7 +43,7 @@ export function TokenIdForm({
         <button
           type="button"
           onClick={submit}
-          disabled={!value.trim()}
+          disabled={!/^\d+$/.test(value.trim())}
           className="inline-flex h-[42px] items-center justify-center rounded-xl bg-brand-40 px-5 text-sm font-medium text-white transition-colors hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Analyze
