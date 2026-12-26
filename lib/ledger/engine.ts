@@ -171,6 +171,8 @@ export interface ProgressEvent {
 
 type ProgressInput = Omit<ProgressEvent, 'line'>
 
+export interface RecordEntry { to: string; fn: string; args: string; result: any }
+
 export interface RunOptions {
   address: string
   year: number
@@ -183,6 +185,8 @@ export interface RunOptions {
   onProgress?: (e: ProgressEvent) => void
   /** 单条 RPC 失败日志 */
   debug?: boolean
+  record?: (e: RecordEntry) => void
+  replay?: Map<string, string>
 }
 
 // ---------- 小工具 ----------
@@ -271,6 +275,7 @@ interface Pending {
   to: string
   data: string
   functionName: string
+  argsKey: string
   resolve: (v: any) => void
   reject: (e: any) => void
 }
@@ -289,6 +294,8 @@ class Chain {
   signal?: AbortSignal
   emit: (e: ProgressInput) => void
   debug: boolean
+  record?: (e: RecordEntry) => void
+  replay?: Map<string, string>
 
   constructor(cfg: { key: ChainKey; host: string; registry: string }, key: string, opts: RunOptions) {
     this.cfg = cfg
@@ -296,6 +303,8 @@ class Chain {
     this.signal = opts.signal
     this.debug = !!opts.debug
     this.emit = makeEmit(opts.onProgress)
+    this.record = opts.record
+    this.replay = opts.replay
   }
 
   async init() {
@@ -309,6 +318,11 @@ class Chain {
   }
 
   async raw(method: string, params: any[]): Promise<any> {
+    const rk = `raw|${method}`
+    if (this.replay) {
+      if (!this.replay.has(rk)) throw new Error(`no replay for ${rk}`)
+      return JSON.parse(this.replay.get(rk)!)
+    }
     for (let i = 0; i < 5; i++) {
       assertLive(this.signal)
       const r = await fetch(this.rpc, {
@@ -320,6 +334,7 @@ class Chain {
       if (r.ok) {
         const j = await r.json()
         if (j.error) throw new Error(`${method}: ${j.error.message}`)
+        this.record?.({ to: 'raw', fn: method, args: '', result: j.result })
         return j.result
       }
       if (r.status === 429 || r.status >= 500) {
@@ -334,9 +349,10 @@ class Chain {
 
   call(to: string, functionName: string, args: any[] = []): Promise<any> {
     const data = encodeFunctionData({ abi, functionName: functionName as any, args } as any) as any
+    const argsKey = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v))
     return new Promise((resolve, reject) => {
       if (this.signal?.aborted) { reject(new DOMException('cancelled', 'AbortError')); return }
-      this.pending.push({ to, data, functionName, resolve, reject })
+      this.pending.push({ to, data, functionName, argsKey, resolve, reject })
       if (this.pending.length >= BATCH_SIZE) void this.flush()
       else if (!this.timer) this.timer = setTimeout(() => void this.flush(), 5)
     })
@@ -353,6 +369,21 @@ class Chain {
     this.calls += batch.length
     if (this.calls % 200 < batch.length) {
       this.emit({ phase: 'log', chain: this.cfg.key, message: `${this.calls} calls sent` })
+    }
+    if (this.replay) {
+      try {
+        for (const it of batch) {
+          const key = `${it.to}|${it.functionName}|${it.argsKey}`
+          if (!this.replay.has(key)) { it.reject(new Error(`no replay for ${key}`)); continue }
+          try {
+            it.resolve(decodeFunctionResult({ abi, functionName: it.functionName as any, data: JSON.parse(this.replay.get(key)!) } as any) as any)
+          } catch (e) { it.reject(e) }
+        }
+      } finally {
+        this.inflight--
+        if (this.pending.length) void this.flush()
+      }
+      return
     }
     const payload = batch.map((it, i) => ({
       jsonrpc: '2.0',
@@ -375,7 +406,9 @@ class Chain {
         if (!res) { it.reject(new Error('no response')); continue }
         if (res.error) { it.reject(new Error(res.error.message)); continue }
         try {
-          it.resolve(decodeFunctionResult({ abi, functionName: it.functionName as any, data: res.result } as any) as any)
+          const decoded = decodeFunctionResult({ abi, functionName: it.functionName as any, data: res.result } as any) as any
+          this.record?.({ to: it.to, fn: it.functionName, args: it.argsKey, result: res.result })
+          it.resolve(decoded)
         } catch (e) { it.reject(e) }
       }
     } catch (e) {
@@ -737,15 +770,22 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
     let p: number | null = null
     if (STABLES.has(token.toLowerCase()) || STABLE_SYMBOLS.has(symbol)) p = 1
     else {
-      try {
-        const r = await fetch(`https://coins.llama.fi/prices/current/${chainKey}:${token}`, { signal })
-        if (r.ok) {
-          const j = await r.json()
-          const v = j?.coins?.[`${chainKey}:${token}`]?.price
-          if (typeof v === 'number') p = v
+      const key = `price|${chainKey}:${token}`
+      if (opts.replay) {
+        if (!opts.replay.has(key)) throw new Error(`no replay for ${key}`)
+        p = JSON.parse(opts.replay.get(key)!)
+      } else {
+        try {
+          const r = await fetch(`https://coins.llama.fi/prices/current/${chainKey}:${token}`, { signal })
+          if (r.ok) {
+            const j = await r.json()
+            const v = j?.coins?.[`${chainKey}:${token}`]?.price
+            if (typeof v === 'number') p = v
+            opts.record?.({ to: 'price', fn: `${chainKey}:${token}`, args: '', result: p })
+          }
+        } catch (e: any) {
+          if (e?.name === 'AbortError') throw e
         }
-      } catch (e: any) {
-        if (e?.name === 'AbortError') throw e
       }
     }
     priceMap.set(token, p)

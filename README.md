@@ -87,6 +87,8 @@ ALCHEMY_KEY=your_key node scripts/build-ledger.mjs 0xYourAddress --year=2026
 # Set DEBUG_RPC=1 to log individual RPC failures
 ```
 
+Outputs are written to `scripts/data/`: the ledger as `ledger-<address>-<timestamp>.json`, and the index as `index.json` (overwritten on each run).
+
 Other scripts:
 
 - `scripts/check-engine.mts` — sanity-check the TypeScript ledger engine.

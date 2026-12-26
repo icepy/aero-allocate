@@ -17,6 +17,10 @@ const CONCURRENCY = 3
 const DEBUG = !!process.env.DEBUG_RPC
 const FAR = Number.MAX_SAFE_INTEGER
 
+const OUT_DIR = path.join('scripts', 'data')
+const stamp = () => new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
+const outPath = (kind) => path.join(OUT_DIR, `${kind}-${address.toLowerCase()}-${stamp()}.json`)
+
 const KEY = process.env.ALCHEMY_KEY
 if (!KEY) { console.error('缺少 ALCHEMY_KEY'); process.exit(1) }
 
@@ -103,7 +107,7 @@ const liveOnly = argv.includes('--live-only')
 const quiet = argv.includes('--quiet-probe')
 const probeOnly = argv.includes('--probe-only')
 
-const INDEX_PATH = path.join('public', 'data', 'ledger-index.json')
+const INDEX_PATH = path.join(OUT_DIR, 'index.json')
 
 async function readIndex() {
   try {
@@ -120,10 +124,11 @@ async function updateIndex(targetYear, patch) {
   const next = years.filter((e) => Number(e?.year) !== targetYear)
   next.push({ year: targetYear, ...patch })
   next.sort((a, b) => Number(b.year) - Number(a.year))
-  await fs.mkdir(path.dirname(INDEX_PATH), { recursive: true })
+  await fs.mkdir(OUT_DIR, { recursive: true })
   const tmp = `${INDEX_PATH}.tmp`
   await fs.writeFile(tmp, JSON.stringify({ years: next }, null, 2))
   await fs.rename(tmp, INDEX_PATH)
+  console.log(`索引已写入 ${path.resolve(INDEX_PATH)}`)
 }
 
 if (!probeOnly && !traceId) {
@@ -132,8 +137,6 @@ if (!probeOnly && !traceId) {
 
 const tokenChain = new Map()
 const bucket = () => new Map()
-const mapToArr = (m) => [...m].map(([k, v]) => [k, v.toString()])
-const arrToMap = (a) => new Map((a ?? []).map(([k, v]) => [k, BigInt(v)]))
 function addTo(map, token, amount) {
   if (!token || amount <= 0n) return
   map.set(token, (map.get(token) ?? 0n) + amount)
@@ -525,77 +528,6 @@ for (const [hi_i, h] of hits.entries()) {
   }
   console.log(`  #${h.tokenId} ${h.gauge} 完成，已领取=${nft.claimed} 未领取兜底 ${nft.contractTotal.size} 个币种`)
   if (traceId) process.exit(0)
-  const nextHit = hits[hi_i + 1]
-  if (!nextHit || nextHit.ch.cfg.key !== h.ch.cfg.key) {
-    const chainKey = h.ch.cfg.key
-    const partialPath = path.join('public', 'data', `partial-${address.toLowerCase()}-${year}-${chainKey}.json`)
-    const partial = { chain: chainKey, address, year, nfts: [] }
-    for (const n of nftMap.values()) {
-      const months = []
-      for (const [label, rec] of n.months) {
-        const pools = rec.pools.filter((p) => p.chain === chainKey).map((p) => ({
-          chain: p.chain, chainId: p.chainId, gauge: p.gauge, pool: p.pool, symbol: p.symbol,
-          collected: mapToArr(p.collected),
-          share: mapToArr(p.share),
-          incPool: mapToArr(p.incPool),
-          incShare: mapToArr(p.incShare),
-        }))
-        if (pools.length) months.push({ label, pools })
-      }
-      const ct = new Map([...n.contractTotal].filter(([t]) => (tokenChain.get(t) ?? chainKey) === chainKey))
-      partial.nfts.push({ tokenId: n.tokenId, claimed: n.claimed, contractTotal: mapToArr(ct), months })
-    }
-    await fs.mkdir(path.dirname(partialPath), { recursive: true })
-    await fs.writeFile(partialPath, JSON.stringify(partial, null, 2))
-    console.log(`[${chainKey}] 已写入 partial ${partialPath}`)
-  }
-}
-
-// ---------- 合并 partial ----------
-const partialDir = path.join('public', 'data')
-const partialPrefix = `partial-${address.toLowerCase()}-${year}-`
-let partialFiles = []
-try {
-  partialFiles = (await fs.readdir(partialDir)).filter((f) => f.startsWith(partialPrefix) && f.endsWith('.json'))
-} catch {}
-if (partialFiles.length) {
-  for (const nft of nftMap.values()) {
-    nft.contractTotal = bucket()
-    for (const rec of nft.months.values()) {
-      rec.pools = []
-      rec.totals = bucket()
-    }
-  }
-  for (const file of partialFiles) {
-    const data = JSON.parse(await fs.readFile(path.join(partialDir, file), 'utf8'))
-    for (const n of data.nfts ?? []) {
-      const nft = nftMap.get(n.tokenId)
-      if (!nft) continue
-      if (n.claimed) nft.claimed = true
-      for (const [t, v] of arrToMap(n.contractTotal)) addTo(nft.contractTotal, t, v)
-      for (const m of n.months ?? []) {
-        const rec = nft.months.get(m.label)
-        if (!rec) continue
-        for (const p of m.pools ?? []) {
-          const pool = {
-            chain: p.chain, chainId: p.chainId, gauge: p.gauge, pool: p.pool, symbol: p.symbol,
-            collected: arrToMap(p.collected),
-            share: arrToMap(p.share),
-            incPool: arrToMap(p.incPool),
-            incShare: arrToMap(p.incShare),
-          }
-          rec.pools.push(pool)
-          for (const t of pool.collected.keys()) tokenChain.set(t, pool.chain)
-          for (const t of pool.share.keys()) tokenChain.set(t, pool.chain)
-          for (const t of pool.incPool.keys()) tokenChain.set(t, pool.chain)
-          for (const t of pool.incShare.keys()) tokenChain.set(t, pool.chain)
-          for (const [t, v] of pool.share) addTo(rec.totals, t, v)
-          for (const [t, v] of pool.incShare) addTo(rec.totals, t, v)
-        }
-      }
-    }
-  }
-  console.log(`已合并 ${partialFiles.length} 个 partial 文件`)
 }
 
 // ---------- 价格 ----------
@@ -714,12 +646,9 @@ for (const nft of nftMap.values()) {
   outNfts.push({ tokenId: nft.tokenId, held: nft.held, claimed: nft.claimed, verified: contractTotal.length > 0 && !nft.claimed, suspect, contractTotalUnclaimed: contractTotal, yearTotals, months })
 }
 
-const outPath = path.join('public', 'data', `ledger-${address.toLowerCase()}-${year}-all.json`)
-await fs.mkdir(path.dirname(outPath), { recursive: true })
-await fs.writeFile(outPath, JSON.stringify({ address, year, generatedAt: new Date().toISOString(), nfts: outNfts, yearTotalUsdc }, null, 2))
-for (const file of partialFiles) {
-  try { await fs.unlink(path.join(partialDir, file)) } catch {}
-}
+const ledgerPath = outPath('ledger')
+await fs.mkdir(OUT_DIR, { recursive: true })
+await fs.writeFile(ledgerPath, JSON.stringify({ address, year, generatedAt: new Date().toISOString(), nfts: outNfts, yearTotalUsdc }, null, 2))
 await updateIndex(year, {
   status: 'ready',
   generatedAt: new Date().toISOString(),
@@ -734,5 +663,5 @@ console.log(`已领取（跳过比对）：${outNfts.filter((n) => n.claimed).ma
 console.log(`coarse 月：${outNfts.flatMap((n) => Object.entries(n.months).filter(([, m]) => m.coarse).map(([k]) => `${n.tokenId}/${k}`)).join(', ') || '无'}`)
 console.log(`suspect：${outNfts.filter((n) => n.suspect).map((n) => n.tokenId).join(', ') || '无'}`)
 console.log(`unpriced：${[...unpriced].join(', ') || '无'}`)
-console.log(`完成，写入 ${outPath}`)
+console.log(`完成，写入 ${path.resolve(ledgerPath)}`)
 process.exit(0)
