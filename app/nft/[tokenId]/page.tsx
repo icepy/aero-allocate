@@ -34,6 +34,7 @@ function emptyNft(tokenId: string): NftOut {
     verified: false,
     suspect: false,
     contractTotalUnclaimed: [],
+    unclaimed: [],
     yearTotals: [],
     months: {},
   }
@@ -79,6 +80,8 @@ export default function NftPage() {
 
   useEffect(() => {
     if (!validId || !key || year == null) return
+    const activeKey = key
+    const activeYear = year
     const controller = new AbortController()
     abortRef.current = controller
     const signal = controller.signal
@@ -103,8 +106,8 @@ export default function NftPage() {
       try {
         const file = await runLedger({
           tokenIds: [tokenId],
-          year,
-          key,
+          year: activeYear,
+          key: activeKey,
           signal,
           onProgress: (event) => {
             if (signal.aborted) return

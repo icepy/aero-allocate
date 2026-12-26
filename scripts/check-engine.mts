@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises'
 import { runLedger } from '../lib/ledger/engine'
-import { SAMPLE_TOKEN_ID } from '../test/fixtures/sample'
+import { SAMPLE_TOKEN_ID } from './sample'
 
 const KEY = process.env.ALCHEMY_KEY
 if (!KEY) { console.error('missing ALCHEMY_KEY'); process.exit(1) }

@@ -64,7 +64,7 @@ Output goes to `scripts/data/`: `ledger-<address|token>-<timestamp>.json`, and `
 
 ### check-engine.mts
 
-Runs the engine on a fixed sample (base, 2026-12, tokenId 30285 — see `test/fixtures/sample.ts`) and compares that month's totals against `public/data/ledger-2026.json`.
+Runs the engine on a fixed sample (base, 2026-12, tokenId 30285 — see `scripts/sample.ts`) and compares that month's totals against `public/data/ledger-2026.json`.
 
 ```bash
 npx tsx --env-file=.env scripts/check-engine.mts

@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises'
 import { runLedger } from '../lib/ledger/engine'
-import { SAMPLE_TOKEN_ID } from '../test/fixtures/sample'
+import { SAMPLE_TOKEN_ID } from './sample'
 
 const TOKEN = process.env.FIX_TOKEN ?? SAMPLE_TOKEN_ID
 

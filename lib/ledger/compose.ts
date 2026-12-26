@@ -7,9 +7,11 @@ export function compose(reports: NftOut[][], address: string, year: number, disc
     held: discovery.held.get(n.tokenId) ?? null,
   }))
   return {
+    version: 2,
     address,
     year,
     generatedAt: new Date().toISOString(),
+    coverage: [],
     nfts,
     yearTotalUsdc: nfts.reduce((s, n) => s + Object.values(n.months).reduce((a, m) => a + m.totalUsdc, 0), 0),
   }
