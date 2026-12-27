@@ -489,7 +489,7 @@ function TokenComposition({
             />
             <span className="truncate font-medium">{t.symbol}</span>
             <span className="shrink-0 rounded bg-accent-10 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-accent-50">
-              {t.chain.toUpperCase()}
+              {(t.chain ?? "").toUpperCase()}
             </span>
             <span className="shrink-0 tabular-nums text-accent-50">
               {fmtAmount(t.amount)}
@@ -882,9 +882,10 @@ export function LedgerView({ year }: { year: string }) {
     }
     for (const nft of ledger.nfts) {
       for (const t of nft.yearTotals) {
-        const cur = map.get(t.chain) ?? { chain: t.chain, pools: 0, rewards: 0 };
+        const chain = t.chain ?? "unknown";
+        const cur = map.get(chain) ?? { chain, pools: 0, rewards: 0 };
         cur.rewards += t.usdc ?? 0;
-        map.set(t.chain, cur);
+        map.set(chain, cur);
       }
     }
     return [...map.values()].sort((a, b) => b.rewards - a.rewards);
@@ -1397,7 +1398,7 @@ export function LedgerView({ year }: { year: string }) {
                   />
                   <span className="truncate font-medium">{t.symbol}</span>
                   <span className="shrink-0 rounded bg-accent-10 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-accent-50">
-                    {t.chain.toUpperCase()}
+                    {(t.chain ?? "").toUpperCase()}
                   </span>
                   <span className="shrink-0 tabular-nums text-accent-50">
                     {fmtAmount(t.amount)}
