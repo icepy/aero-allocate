@@ -39,4 +39,3 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 - 不跑 build、不跑 dev、不跑任何命令，写完就停
 - 工具调用失败就跳过并报告，不重试
-- 不读本轮没指定的文件
