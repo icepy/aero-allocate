@@ -22,7 +22,7 @@ type Ledger = {
   year: number;
   generatedAt: string;
   nfts: NftData[];
-  yearTotalUsdc: number;
+  yearAccruedUsdc: number;
 };
 
 const MONTH_LABELS = [
@@ -437,8 +437,8 @@ function PoolBars({ pools }: { pools: Pool[] }) {
       key: poolKey(p, index),
       symbol: p.symbol,
       chain: p.chain,
-      fees: usdOf(p.yourFees),
-      inc: usdOf(p.yourIncentives),
+      fees: usdOf(p.accruedFees),
+      inc: usdOf(p.accruedIncentives),
     }))
     .map((r) => ({ ...r, total: r.fees + r.inc }))
     .sort((a, b) => b.total - a.total)
@@ -593,8 +593,8 @@ function YearTotals({ items }: { items: TokenAmount[] }) {
 function PoolTable({ pools }: { pools: Pool[] }) {
   const rows = pools
     .map((p, index) => {
-      const fees = usdOf(p.yourFees);
-      const inc = usdOf(p.yourIncentives);
+      const fees = usdOf(p.accruedFees);
+      const inc = usdOf(p.accruedIncentives);
       return { key: poolKey(p, index), pool: p, fees, inc, total: fees + inc };
     })
     .sort((a, b) => b.total - a.total);
@@ -631,11 +631,11 @@ function PoolTable({ pools }: { pools: Pool[] }) {
               </td>
               <td className="py-2.5 pr-3">
                 <div className="tabular-nums">{fmtUsdc(fees)}</div>
-                <TokenLine items={pool.yourFees} />
+                <TokenLine items={pool.accruedFees} />
               </td>
               <td className="py-2.5 pr-3">
                 <div className="tabular-nums">{fmtUsdc(inc)}</div>
-                <TokenLine items={pool.yourIncentives} />
+                <TokenLine items={pool.accruedIncentives} />
               </td>
               <td className="py-2.5 pr-3 text-right font-medium tabular-nums">
                 {fmtUsdc(total)}
@@ -732,8 +732,8 @@ export function LedgerView({ year }: { year: string }) {
         const rec = nft.months[m.key];
         if (!rec) continue;
         for (const p of rec.pools) {
-          const f = usdOf(p.yourFees);
-          const i = usdOf(p.yourIncentives);
+          const f = usdOf(p.accruedFees);
+          const i = usdOf(p.accruedIncentives);
           fees += f;
           inc += i;
           const cur = chainMap.get(p.chain) ?? { chain: p.chain, fees: 0, inc: 0 };
@@ -753,7 +753,7 @@ export function LedgerView({ year }: { year: string }) {
     if (!selected) return [];
     const map = new Map<string, number>();
     for (const p of selected.month.pools) {
-      const v = usdOf(p.yourFees) + usdOf(p.yourIncentives);
+      const v = usdOf(p.accruedFees) + usdOf(p.accruedIncentives);
       map.set(p.chain, (map.get(p.chain) ?? 0) + v);
     }
     return [...map.entries()]
@@ -853,7 +853,7 @@ export function LedgerView({ year }: { year: string }) {
                   {ledger.year} Yearly Rewards
                 </div>
                 <div className="mt-1 text-4xl font-semibold tracking-tight tabular-nums text-brand-40 sm:text-5xl">
-                  {fmtUsdc(ledger.yearTotalUsdc)}
+                  {fmtUsdc(ledger.yearAccruedUsdc)}
                 </div>
                 <div className="mt-4 grid grid-cols-3 gap-3">
                   <div>
@@ -1185,7 +1185,7 @@ export function LedgerView({ year }: { year: string }) {
                     <div className="flex justify-between">
                       <span>Full Year</span>
                       <span className="tabular-nums text-foreground">
-                        {fmtUsdc(ledger.yearTotalUsdc)}
+                        {fmtUsdc(ledger.yearAccruedUsdc)}
                       </span>
                     </div>
                     <div className="mt-1 flex justify-between">

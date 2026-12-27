@@ -342,7 +342,7 @@ export default function Page() {
         year: targetYear,
         status: "ready",
         generatedAt: ledger.generatedAt,
-        totalUsdc: ledger.yearTotalUsdc,
+        totalUsdc: ledger.yearAccruedUsdc,
       });
       setYearRecords(await listYears());
       router.push(`/ledger/${targetYear}`);

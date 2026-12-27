@@ -13,6 +13,6 @@ export function compose(reports: NftOut[][], address: string, year: number, disc
     generatedAt: new Date().toISOString(),
     coverage: [],
     nfts,
-    yearTotalUsdc: nfts.reduce((s, n) => s + Object.values(n.months).reduce((a, m) => a + m.totalUsdc, 0), 0),
+    yearAccruedUsdc: nfts.reduce((s, n) => s + Object.values(n.months).reduce((a, m) => a + m.totalUsdc, 0), 0),
   }
 }

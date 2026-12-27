@@ -37,5 +37,9 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 <!-- END:nextjs-agent-feedback -->
 
+开工约定
+
+- 只改当前工作区。不要找历史版本：跳过 git diff、git reflog、git fsck --lost-found。
+- 结尾只输出逐条对照清单，不要变更摘要，不要 diff。
 - 不跑 build、不跑 dev、不跑任何命令，写完就停
 - 工具调用失败就跳过并报告，不重试

@@ -19,7 +19,7 @@ for (const e of entries) {
 
 const file = await runLedger({
   year: 2026, key: 'replay',
-  chainFilter: ['base','arc'], monthFilter: '2026-12', tokenIds: [TOKEN],
+  chainFilter: ['base','arc'], tokenIds: [TOKEN],
   replay, onProgress: () => {},
 })
 
