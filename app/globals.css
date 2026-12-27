@@ -98,6 +98,13 @@ body {
   background: transparent;
 }
 
+.scrollbar-idle {
+  scrollbar-color: transparent transparent;
+}
+.scrollbar-idle::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
 .skeleton {
   background: var(--accent-10);
   position: relative;

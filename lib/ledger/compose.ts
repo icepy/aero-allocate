@@ -1,4 +1,4 @@
-import type { LedgerFile, NftOut } from './engine'
+import { LEDGER_VERSION, type LedgerFile, type NftOut } from './engine'
 import type { Discovery } from './discover'
 
 export function compose(reports: NftOut[][], address: string, year: number, discovery: Discovery): LedgerFile {
@@ -7,7 +7,7 @@ export function compose(reports: NftOut[][], address: string, year: number, disc
     held: discovery.held.get(n.tokenId) ?? null,
   }))
   return {
-    version: 2,
+    version: LEDGER_VERSION,
     address,
     year,
     generatedAt: new Date().toISOString(),

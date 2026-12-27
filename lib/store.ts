@@ -37,6 +37,11 @@ export type SnapshotRecord = {
   data: LedgerFile;
 };
 
+export type SnapshotVersion = {
+  year: number;
+  version: number | null;
+};
+
 export type ProgressRecord = {
   id: string;
   payload: unknown;
@@ -282,6 +287,30 @@ export async function putSnapshot(record: SnapshotRecord): Promise<void> {
   const tx = db.transaction(STORE_SNAPSHOTS, "readwrite");
   tx.objectStore(STORE_SNAPSHOTS).put(record);
   await txDone(tx);
+}
+
+export async function listSnapshotVersions(): Promise<SnapshotVersion[]> {
+  if (!isBrowser()) return [];
+  try {
+    const db = await openDb();
+    const tx = db.transaction(STORE_SNAPSHOTS, "readonly");
+    const rows = await requestToPromise(
+      tx.objectStore(STORE_SNAPSHOTS).getAll() as IDBRequest<
+        SnapshotRecord[]
+      >,
+    );
+    return rows
+      .filter((row) => typeof row?.year === "number")
+      .map((row) => {
+        const version = (row.data as { version?: unknown } | undefined)?.version;
+        return {
+          year: row.year,
+          version: typeof version === "number" ? version : null,
+        };
+      });
+  } catch {
+    return [];
+  }
 }
 
 export async function getProgress(

@@ -1,26 +1,29 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { getAddress, getSnapshot } from "../../../lib/store";
+import { getAddress, getSnapshot, resetAll } from "../../../lib/store";
+import { LEDGER_VERSION } from "../../../lib/ledger/engine";
 import { fmtUsdc, type TokenAmount } from "../../../lib/format";
 import { SupportModal } from "../../support-modal";
+import { Modal } from "../../_components/modal";
+import { VersionWarning } from "../../_components/version-warning";
 import {
   Badge,
   NftCard,
-  fmtNum6,
   fmtPower6,
-  powerNum,
   type MonthData,
   type NftData,
   type Pool,
 } from "../../_components/nft-card";
 
 type Ledger = {
-  address: string;
+  version?: number;
+  address?: string;
   year: number;
   generatedAt: string;
+  coverage?: { chain: string; pools: number; ok: boolean; error?: string }[];
   nfts: NftData[];
   yearAccruedUsdc: number;
 };
@@ -42,17 +45,37 @@ const MONTH_LABELS = [
 
 const CHAIN_COLOR: Record<string, string> = {
   base: "#154afa",
-  op: "#ff1100",
-  arb: "#0ea5e9",
-  eth: "#8c9fff",
-  ink: "#e879f9",
-  robinhood: "#00a075",
-  arc: "#f67c00",
-  elysium: "#fb923c",
+  op: "#fca5a5",
+  arb: "#7dd3fc",
+  eth: "#a5b4fc",
+  ink: "#f0abfc",
+  robinhood: "#86efac",
+  arc: "#fdba74",
+  elysium: "#fcd34d",
 };
 
 const FEE_COLOR = "var(--brand-40)";
 const INC_LIGHT_COLOR = "color-mix(in srgb, var(--brand-40) 55%, var(--accent-5))";
+
+const OTHER_COLOR = "#a4a4a4";
+
+const USDC_COLOR = "#60a5fa";
+
+const TOKEN_PALETTE = [
+  "#fdba74",
+  "#86efac",
+  "#d8b4fe",
+  "#fca5a5",
+  "#fde047",
+  "#67e8f9",
+  "#f9a8d4",
+  "#bef264",
+];
+
+function tokenColor(item: TokenAmount, index: number) {
+  if (item.symbol.toUpperCase() === "USDC") return USDC_COLOR;
+  return TOKEN_PALETTE[index % TOKEN_PALETTE.length];
+}
 
 const usdOf = (items: TokenAmount[]) =>
   items.reduce((sum, item) => sum + (item.usdc ?? 0), 0);
@@ -148,90 +171,57 @@ function AeroMark({ className = "h-7 w-7" }: { className?: string }) {
   );
 }
 
-function Sparkline({
-  values,
-  color = "var(--brand-40)",
-}: {
-  values: number[];
-  color?: string;
-}) {
-  if (values.length < 2) {
-    return <div className="h-11" />;
-  }
-  const w = 200;
-  const h = 44;
-  const max = Math.max(...values, 0);
-  const min = Math.min(...values, 0);
-  const span = max - min || 1;
-  const pts = values.map((v, i) => {
-    const x = (i / (values.length - 1)) * w;
-    const y = h - 4 - ((v - min) / span) * (h - 8);
-    return [x, y] as const;
-  });
-  const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const area = `0,${h} ${line} ${w},${h}`;
-  const id = `spark-${color.replace(/[^a-z0-9]/gi, "")}`;
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="h-11 w-full">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.28" />
-          <stop offset="100%" stopColor={color} stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <polygon points={area} fill={`url(#${id})`} />
-      <polyline
-        points={line}
-        fill="none"
-        stroke={color}
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r="2.6" fill={color} />
-    </svg>
-  );
-}
-
 function Donut({
   segments,
+  size = "md",
 }: {
-  segments: { chain: string; value: number }[];
+  segments: {
+    chain?: string;
+    key?: string;
+    label?: string;
+    value: number;
+    color?: string;
+  }[];
+  size?: "sm" | "md";
 }) {
   const total = segments.reduce((s, x) => s + x.value, 0);
   const r = 54;
   const c = 2 * Math.PI * r;
   let offset = 0;
+  const box = size === "sm" ? "h-28 w-28" : "h-36 w-36";
+  const valueText = size === "sm" ? "text-sm" : "text-base";
   return (
-    <div className="relative h-36 w-36 shrink-0">
-      <svg viewBox="0 0 140 140" className="h-full w-full -rotate-90">
-        <circle cx="70" cy="70" r={r} fill="none" stroke="var(--accent-10)" strokeWidth="14" />
-        {total > 0 &&
-          segments.map((seg) => {
-            const len = (seg.value / total) * c;
-            const dash = `${len} ${c - len}`;
-            const dashOffset = -offset;
-            offset += len;
-            return (
-              <circle
-                key={seg.chain}
-                cx="70"
-                cy="70"
-                r={r}
-                fill="none"
-                stroke={chainColor(seg.chain)}
-                strokeWidth="14"
-                strokeDasharray={dash}
-                strokeDashoffset={dashOffset}
-              />
-            );
-          })}
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
+    <div className="flex shrink-0 flex-col items-center gap-1.5">
+      <div className={`relative ${box}`}>
+        <svg viewBox="0 0 140 140" className="h-full w-full -rotate-90">
+          <circle cx="70" cy="70" r={r} fill="none" stroke="var(--accent-10)" strokeWidth="14" />
+          {total > 0 &&
+            segments.map((seg) => {
+              const len = (seg.value / total) * c;
+              const dash = `${len} ${c - len}`;
+              const dashOffset = -offset;
+              offset += len;
+              return (
+                <circle
+                  key={seg.key ?? seg.chain}
+                  cx="70"
+                  cy="70"
+                  r={r}
+                  fill="none"
+                  stroke={seg.color ?? chainColor(seg.chain ?? "")}
+                  strokeWidth="14"
+                  strokeDasharray={dash}
+                  strokeDashoffset={dashOffset}
+                />
+              );
+            })}
+        </svg>
+      </div>
+      <div className="flex flex-col items-center leading-tight">
         <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
           Total
         </div>
-        <div className="text-lg font-semibold tabular-nums">{fmtUsdc(total)}</div>
+        <div className={`${valueText} font-semibold tabular-nums`}>{fmtUsdc(total)}</div>
       </div>
     </div>
   );
@@ -258,11 +248,12 @@ function StackedBars({
   const max = Math.max(...months.map((m) => m.fees + m.inc), 0);
   const top = niceMax(max);
   const plotH = 150;
-  const padT = 8;
+  const padT = 18;
   const padB = 26;
   const height = padT + plotH + padB;
   const width = 560;
-  const slot = width / months.length;
+  const axisPad = 44;
+  const slot = (width - axisPad) / months.length;
   const barW = Math.min(26, slot * 0.5);
   const ticks = [0, 0.5, 1];
 
@@ -275,21 +266,27 @@ function StackedBars({
             return (
               <g key={t}>
                 <line
-                  x1="0"
+                  x1={axisPad}
                   x2={width}
                   y1={y}
                   y2={y}
                   stroke="var(--accent-10)"
                   strokeDasharray={t === 0 ? undefined : "3 4"}
                 />
-                <text x="2" y={y - 4} fontSize="9" fill="var(--accent-50)">
+                <text
+                  x={axisPad - 6}
+                  y={y + 3}
+                  fontSize="9"
+                  textAnchor="end"
+                  fill="var(--accent-50)"
+                >
                   {fmtAxis(top * t)}
                 </text>
               </g>
             );
           })}
           {months.map((m, i) => {
-            const x = i * slot + (slot - barW) / 2;
+            const x = axisPad + i * slot + (slot - barW) / 2;
             const baseY = padT + plotH;
             const active = m.key === selectedKey;
             let cursor = baseY;
@@ -337,7 +334,7 @@ function StackedBars({
                 onMouseLeave={() => setTip(null)}
               >
                 <rect
-                  x={i * slot}
+                  x={axisPad + i * slot}
                   y={padT}
                   width={slot}
                   height={plotH}
@@ -345,7 +342,7 @@ function StackedBars({
                 />
                 {segments}
                 <text
-                  x={i * slot + slot / 2}
+                  x={axisPad + i * slot + slot / 2}
                   y={baseY + 16}
                   fontSize="10"
                   textAnchor="middle"
@@ -356,7 +353,7 @@ function StackedBars({
                 </text>
                 {active && (
                   <rect
-                    x={i * slot + slot / 2 - 8}
+                    x={axisPad + i * slot + slot / 2 - 8}
                     y={baseY + 21}
                     width={16}
                     height={2}
@@ -431,6 +428,129 @@ function StackedBars({
   );
 }
 
+function TokenComposition({
+  totals,
+  title = "Token Composition",
+  emptyText = "No rewards this month",
+}: {
+  totals: TokenAmount[];
+  title?: string;
+  emptyText?: string;
+}) {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [scrolling, setScrolling] = useState(false);
+  const scrollTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (scrollTimer.current) window.clearTimeout(scrollTimer.current);
+    };
+  }, []);
+
+  const onModalScroll = () => {
+    setScrolling(true);
+    if (scrollTimer.current) window.clearTimeout(scrollTimer.current);
+    scrollTimer.current = window.setTimeout(() => setScrolling(false), 800);
+  };
+
+  if (!totals.length) {
+    return <div className="py-6 text-center text-xs text-accent-50">No token data</div>;
+  }
+
+  const sorted = [...totals].sort((a, b) => (b.usdc ?? 0) - (a.usdc ?? 0));
+  const totalUsdc = sorted.reduce((s, t) => s + (t.usdc ?? 0), 0);
+  const maxUsdc = Math.max(...sorted.map((t) => t.usdc ?? 0), 0);
+
+  const colorFor = (item: TokenAmount, index: number) => tokenColor(item, index);
+
+  const priced = sorted.filter((t) => t.usdc != null);
+  const unpriced = sorted.filter((t) => t.usdc == null);
+
+  const visibleRows = sorted.slice(0, 8);
+  const hiddenCount = sorted.length - 8;
+  const rowColor = (item: TokenAmount) => {
+    const pricedIndex = priced.indexOf(item);
+    if (pricedIndex >= 0 && pricedIndex < 8) return colorFor(item, pricedIndex);
+    if (pricedIndex >= 8) return OTHER_COLOR;
+    return colorFor(item, priced.length + unpriced.indexOf(item));
+  };
+
+  const renderRow = (t: TokenAmount, i: number) => {
+    const usdc = t.usdc ?? null;
+    const barPct = maxUsdc > 0 ? ((usdc ?? 0) / maxUsdc) * 100 : 0;
+    const color = rowColor(t);
+    return (
+      <div key={`${t.chain}:${t.token}:${i}`}>
+        <div className="flex items-center justify-between gap-3 text-[11px]">
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <span
+              className="h-1.5 w-1.5 shrink-0 rounded-full"
+              style={{ backgroundColor: color }}
+            />
+            <span className="truncate font-medium">{t.symbol}</span>
+            <span className="shrink-0 rounded bg-accent-10 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-accent-50">
+              {t.chain.toUpperCase()}
+            </span>
+            <span className="shrink-0 tabular-nums text-accent-50">
+              {fmtAmount(t.amount)}
+            </span>
+          </span>
+          <span className="shrink-0 tabular-nums text-accent-50">
+            {usdc == null ? "—" : fmtUsdc(usdc)}
+          </span>
+        </div>
+        <div className="mt-1 flex h-2 w-full overflow-hidden rounded-full bg-accent-10">
+          <div
+            className="h-full rounded-full transition-all duration-500"
+            style={{ width: `${barPct}%`, backgroundColor: color }}
+          />
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div>
+      {totalUsdc <= 0 ? (
+        <div className="py-6 text-center text-xs text-accent-50">{emptyText}</div>
+      ) : (
+        <div>
+          <div className="space-y-2.5">
+            {visibleRows.map((t, i) => renderRow(t, i))}
+          </div>
+          {hiddenCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setModalOpen(true)}
+              className="mt-3 w-full rounded-lg py-1.5 text-center text-[11px] text-accent-50 transition-colors hover:bg-accent-10 hover:text-foreground"
+            >
+              Show {hiddenCount} more
+            </button>
+          )}
+        </div>
+      )}
+
+      <Modal
+        open={modalOpen}
+        title={title}
+        onClose={() => {
+          setModalOpen(false);
+          setScrolling(false);
+        }}
+      >
+        <div
+          onScroll={onModalScroll}
+          className={`max-h-[60vh] space-y-2.5 overflow-y-auto overscroll-contain pr-1 ${
+            scrolling ? "" : "scrollbar-idle"
+          }`}
+        >
+          {sorted.map((t, i) => renderRow(t, i))}
+        </div>
+      </Modal>
+    </div>
+  );
+}
+
 function PoolBars({ pools }: { pools: Pool[] }) {
   const rows = pools
     .map((p, index) => ({
@@ -465,8 +585,11 @@ function PoolBars({ pools }: { pools: Pool[] }) {
           </div>
           <div className="mt-1 flex h-2 w-full overflow-hidden rounded-full bg-accent-10">
             <div
-              className="h-full bg-brand-40 transition-all duration-500"
-              style={{ width: `${max > 0 ? (r.total / max) * 100 : 0}%` }}
+              className="h-full transition-all duration-500"
+              style={{
+                width: `${max > 0 ? (r.total / max) * 100 : 0}%`,
+                backgroundColor: chainColor(r.chain),
+              }}
             />
           </div>
         </div>
@@ -475,134 +598,31 @@ function PoolBars({ pools }: { pools: Pool[] }) {
   );
 }
 
-function TokenLine({ items }: { items: TokenAmount[] }) {
-  if (!items.length) {
-    return <div className="mt-0.5 text-[10px] text-accent-50">0</div>;
-  }
-  return (
-    <div className="mt-0.5 text-[10px] text-accent-50">
-      {items.map((item) => `${item.symbol} ${fmtAmount(item.amount)}`).join(" · ")}
-    </div>
-  );
-}
-
-function TokenTotals({ totals }: { totals: TokenAmount[] }) {
-  const sorted = [...totals].sort((a, b) => (b.usdc ?? 0) - (a.usdc ?? 0));
-  const shown = sorted.slice(0, 8);
-  const rest = sorted.length - shown.length;
-  if (!sorted.length) {
-    return <div className="text-xs text-accent-50">0</div>;
-  }
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {shown.map((t, i) => (
-        <span
-          key={`${t.token}:${i}`}
-          className="inline-flex items-center gap-1.5 rounded-full bg-accent-5 px-2.5 py-1 text-[11px]"
-        >
-          <span className="font-medium">{t.symbol}</span>
-          <span className="tabular-nums text-accent-50">{fmtAmount(t.amount)}</span>
-          {t.usdc != null && (
-            <span className="tabular-nums text-accent-40">{fmtUsdc(t.usdc)}</span>
-          )}
-        </span>
-      ))}
-      {rest > 0 && (
-        <span className="inline-flex items-center rounded-full bg-accent-5 px-2.5 py-1 text-[11px] text-accent-50">
-          +{rest}
-        </span>
-      )}
-    </div>
-  );
-}
-
-function mergeYearTotals(items: TokenAmount[]) {
-  const map = new Map<
-    string,
-    { symbol: string; amount: number; usdc: number; chains: string[] }
-  >();
-  for (const item of items) {
-    const cur = map.get(item.symbol) ?? {
-      symbol: item.symbol,
-      amount: 0,
-      usdc: 0,
-      chains: [],
-    };
-    cur.amount += Number(item.amount) || 0;
-    cur.usdc += item.usdc ?? 0;
-    if (item.chain && !cur.chains.includes(item.chain)) cur.chains.push(item.chain);
-    map.set(item.symbol, cur);
-  }
-  return [...map.values()].sort((a, b) => b.usdc - a.usdc);
-}
-
-function YearTotals({ items }: { items: TokenAmount[] }) {
-  const rows = mergeYearTotals(items);
-  if (!rows.length) {
-    return <div className="text-xs text-accent-50">0</div>;
-  }
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-xs">
-        <thead>
-          <tr className="border-b border-accent-10 text-[10px] font-medium uppercase tracking-wide text-accent-50">
-            <th className="py-2 pr-3 font-medium">Token</th>
-            <th className="py-2 pr-3 font-medium">Chain</th>
-            <th className="py-2 pr-3 text-right font-medium">Amount</th>
-            <th className="py-2 text-right font-medium">USD</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.symbol} className="border-b border-accent-10">
-              <td className="py-2 pr-3 font-medium">{row.symbol}</td>
-              <td className="py-2 pr-3">
-                <div className="flex flex-wrap gap-1">
-                  {row.chains.length ? (
-                    row.chains.map((chain) => (
-                      <span
-                        key={chain}
-                        className="inline-flex items-center gap-1 rounded-full bg-accent-10 px-2 py-0.5 text-[10px] text-accent-50"
-                      >
-                        <span
-                          className="h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: chainColor(chain) }}
-                        />
-                        {chain}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="text-accent-50">—</span>
-                  )}
-                </div>
-              </td>
-              <td className="py-2 pr-3 text-right tabular-nums">
-                {fmtAmount(String(row.amount))}
-              </td>
-              <td className="py-2 text-right tabular-nums text-accent-50">
-                {fmtUsdc(row.usdc)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 function PoolTable({ pools }: { pools: Pool[] }) {
+  const [sortDir, setSortDir] = useState<"desc" | "asc">("desc");
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+
   const rows = pools
     .map((p, index) => {
       const fees = usdOf(p.accruedFees);
       const inc = usdOf(p.accruedIncentives);
       return { key: poolKey(p, index), pool: p, fees, inc, total: fees + inc };
     })
-    .sort((a, b) => b.total - a.total);
+    .sort((a, b) => (sortDir === "desc" ? b.total - a.total : a.total - b.total));
   const grand = rows.reduce((s, r) => s + r.total, 0);
 
   if (!rows.length) {
     return <div className="py-6 text-center text-xs text-accent-50">No pool data</div>;
   }
+
+  const toggle = (key: string) => {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
 
   return (
     <div className="overflow-x-auto">
@@ -610,38 +630,138 @@ function PoolTable({ pools }: { pools: Pool[] }) {
         <thead>
           <tr className="border-b border-accent-10 text-[10px] font-medium uppercase tracking-wide text-accent-50">
             <th className="py-2 pr-3 font-medium">Pool</th>
+            <th className="py-2 pr-3 font-medium">Chain</th>
             <th className="py-2 pr-3 font-medium">Fees</th>
             <th className="py-2 pr-3 font-medium">Incentives</th>
-            <th className="py-2 pr-3 text-right font-medium">Total</th>
+            <th className="py-2 pr-3 text-right font-medium">
+              <button
+                type="button"
+                onClick={() => setSortDir((d) => (d === "desc" ? "asc" : "desc"))}
+                className="inline-flex items-center gap-1 font-medium uppercase tracking-wide transition-colors hover:text-foreground"
+              >
+                Total
+                <span className="text-[9px]">{sortDir === "desc" ? "▼" : "▲"}</span>
+              </button>
+            </th>
             <th className="py-2 text-right font-medium">Share</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ key, pool, fees, inc, total }) => (
-            <tr key={key} className="border-b border-accent-10 align-top">
-              <td className="py-2.5 pr-3">
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{ backgroundColor: chainColor(pool.chain) }}
-                  />
-                  <span className="font-medium">{pool.symbol}</span>
-                </div>
-                <div className="mt-0.5 text-[10px] text-accent-50">{pool.chain}</div>
-              </td>
-              <td className="py-2.5 pr-3">
-                <div className="tabular-nums">{fmtUsdc(fees)}</div>
-                <TokenLine items={pool.accruedFees} />
-              </td>
-              <td className="py-2.5 pr-3">
-                <div className="tabular-nums">{fmtUsdc(inc)}</div>
-                <TokenLine items={pool.accruedIncentives} />
-              </td>
-              <td className="py-2.5 pr-3 text-right font-medium tabular-nums">
-                {fmtUsdc(total)}
-              </td>
-              <td className="py-2.5 text-right tabular-nums text-accent-50">
-                {grand > 0 ? `${((total / grand) * 100).toFixed(1)}%` : "0%"}
+          {rows.map(({ key, pool, fees, inc, total }) => {
+            const open = expanded.has(key);
+            const tokens = [
+              ...pool.accruedFees.map((t) => ({ ...t, kind: "Fee" })),
+              ...pool.accruedIncentives.map((t) => ({ ...t, kind: "Incentive" })),
+            ];
+            return (
+              <Fragment key={key}>
+                <tr className="border-b border-accent-10 align-top">
+                  <td className="py-2.5 pr-3">
+                    <button
+                      type="button"
+                      onClick={() => toggle(key)}
+                      className="inline-flex items-center gap-1.5 text-left font-medium transition-colors hover:text-brand-40"
+                    >
+                      <span className="text-[9px] text-accent-50">{open ? "▾" : "▸"}</span>
+                      <span>{pool.symbol}</span>
+                    </button>
+                  </td>
+                  <td className="py-2.5 pr-3">
+                    <span className="inline-flex items-center gap-1.5 text-accent-50">
+                      <span
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: chainColor(pool.chain) }}
+                      />
+                      {pool.chain.toUpperCase()}
+                    </span>
+                  </td>
+                  <td className="py-2.5 pr-3 tabular-nums">{fmtUsdc(fees)}</td>
+                  <td className="py-2.5 pr-3 tabular-nums">{fmtUsdc(inc)}</td>
+                  <td className="py-2.5 pr-3 text-right font-medium tabular-nums">
+                    {fmtUsdc(total)}
+                  </td>
+                  <td className="py-2.5 text-right tabular-nums text-accent-50">
+                    {grand > 0 ? `${((total / grand) * 100).toFixed(1)}%` : "0%"}
+                  </td>
+                </tr>
+                {open && (
+                  <tr className="border-b border-accent-10 bg-accent-5/50">
+                    <td colSpan={6} className="px-3 py-2">
+                      {tokens.length === 0 ? (
+                        <div className="text-[10px] text-accent-50">No token data</div>
+                      ) : (
+                        <div className="space-y-1">
+                          {tokens.map((t, i) => (
+                            <div
+                              key={`${t.kind}:${t.token}:${i}`}
+                              className="flex items-center justify-between gap-4 text-[11px]"
+                            >
+                              <span className="inline-flex min-w-0 items-center gap-1.5">
+                                <span className="rounded bg-accent-10 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-accent-50">
+                                  {t.kind}
+                                </span>
+                                <span className="truncate font-medium">{t.symbol}</span>
+                              </span>
+                              <span className="flex shrink-0 items-center gap-4 tabular-nums">
+                                <span className="text-accent-50">{fmtAmount(t.amount)}</span>
+                                <span className="w-20 text-right">
+                                  {t.usdc == null ? "—" : fmtUsdc(t.usdc)}
+                                </span>
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function SummaryTable({ month }: { month: MonthData }) {
+  const rows = [
+    { label: "Monthly Rewards", value: fmtUsdc(month.totalUsdc), muted: false },
+    {
+      label: "Pools",
+      value: String(month.poolCount ?? month.pools.length),
+      muted: false,
+    },
+    {
+      label: "Idle Voting Power",
+      value: fmtPower6(month.idlePower),
+      muted: month.coarse,
+    },
+    {
+      label: "Assigned Avg",
+      value: fmtPower6(month.assignedAvg),
+      muted: month.coarse,
+    },
+  ];
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-xs">
+        <thead>
+          <tr className="border-b border-accent-10 text-[10px] font-medium uppercase tracking-wide text-accent-50">
+            <th className="py-2 pr-3 font-medium">Metric</th>
+            <th className="py-2 text-right font-medium">Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.label} className="border-b border-accent-10">
+              <td className="py-2 pr-3 text-accent-50">{row.label}</td>
+              <td
+                className={`py-2 text-right font-medium tabular-nums ${
+                  row.muted ? "text-accent-40" : ""
+                }`}
+              >
+                {row.value}
               </td>
             </tr>
           ))}
@@ -656,8 +776,10 @@ export function LedgerView({ year }: { year: string }) {
   const [address, setAddress] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
+  const [versionMismatch, setVersionMismatch] = useState(false);
   const [monthKey, setMonthKey] = useState("");
   const [nftId, setNftId] = useState("");
+  const [otherOpen, setOtherOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
 
   useEffect(() => {
@@ -667,17 +789,18 @@ export function LedgerView({ year }: { year: string }) {
         const current = await getAddress();
         if (cancelled) return;
         setAddress(current);
-        if (!current) {
-          setLoaded(true);
-          return;
-        }
-        const snapshot = await getSnapshot(Number(year));
+        const snapshot = current ? await getSnapshot(Number(year)) : null;
         if (cancelled) return;
-        if (!snapshot?.data) {
+        const data = (snapshot?.data as Ledger | undefined) ?? null;
+        if (data && data.version !== LEDGER_VERSION) {
+          setVersionMismatch(true);
           setLoaded(true);
           return;
         }
-        const data = snapshot.data as Ledger;
+        if (!data) {
+          setLoaded(true);
+          return;
+        }
         setLedger(data);
         const keys = new Set<string>();
         for (const nft of data.nfts) {
@@ -713,13 +836,13 @@ export function LedgerView({ year }: { year: string }) {
     return ledger.nfts
       .map((nft) => ({ nft, month: nft.months[monthKey] }))
       .filter(
-        (item): item is { nft: NftData; month: MonthData } => Boolean(item.month),
+        (item): item is { nft: NftData; month: MonthData } =>
+          Boolean(item.month) &&
+          ((item.month?.poolCount ?? item.month?.pools.length ?? 0) > 0 ||
+            (item.month?.totalUsdc ?? 0) > 0),
       );
   }, [ledger, monthKey]);
 
-  const monthTotal = monthNfts.reduce((s, x) => s + x.month.totalUsdc, 0);
-  const monthPools = monthNfts.reduce((s, x) => s + x.month.pools.length, 0);
-  const monthIdle = monthNfts.reduce((s, x) => s + powerNum(x.month.idlePower), 0);
   const selected = monthNfts.find((x) => x.nft.tokenId === nftId) ?? monthNfts[0];
 
   const monthSeries = useMemo(() => {
@@ -749,32 +872,118 @@ export function LedgerView({ year }: { year: string }) {
     });
   }, [ledger, months]);
 
-  const selectedChains = useMemo(() => {
-    if (!selected) return [];
-    const map = new Map<string, number>();
-    for (const p of selected.month.pools) {
-      const v = usdOf(p.accruedFees) + usdOf(p.accruedIncentives);
-      map.set(p.chain, (map.get(p.chain) ?? 0) + v);
+  const yearChains = useMemo(() => {
+    if (!ledger) return [];
+    const map = new Map<string, { chain: string; pools: number; rewards: number }>();
+    for (const c of ledger.coverage ?? []) {
+      const cur = map.get(c.chain) ?? { chain: c.chain, pools: 0, rewards: 0 };
+      cur.pools += c.pools;
+      map.set(c.chain, cur);
     }
-    return [...map.entries()]
-      .map(([chain, value]) => ({ chain, value }))
-      .sort((a, b) => b.value - a.value);
-  }, [selected]);
+    for (const nft of ledger.nfts) {
+      for (const t of nft.yearTotals) {
+        const cur = map.get(t.chain) ?? { chain: t.chain, pools: 0, rewards: 0 };
+        cur.rewards += t.usdc ?? 0;
+        map.set(t.chain, cur);
+      }
+    }
+    return [...map.values()].sort((a, b) => b.rewards - a.rewards);
+  }, [ledger]);
 
-  const nftSpark = useMemo(() => {
-    if (!ledger || !selected) return [];
-    return months.map((m) => selected.nft.months[m.key]?.totalUsdc ?? 0);
-  }, [ledger, selected, months]);
+  const yearTokens = useMemo(() => {
+    if (!ledger) return [];
+    const map = new Map<string, TokenAmount>();
+    for (const nft of ledger.nfts) {
+      for (const t of nft.yearTotals) {
+        const key = t.symbol.toUpperCase();
+        const cur = map.get(key);
+        if (cur) {
+          cur.amount = String(Number(cur.amount) + Number(t.amount));
+          cur.usdc = (cur.usdc ?? 0) + (t.usdc ?? 0);
+        } else {
+          map.set(key, { ...t });
+        }
+      }
+    }
+    return [...map.values()];
+  }, [ledger]);
 
-  const yearSpark = useMemo(
-    () => monthSeries.map((m) => m.fees + m.inc),
-    [monthSeries],
-  );
+  const yearPricedTokens = useMemo(() => {
+    return [...yearTokens]
+      .filter((t) => (t.usdc ?? 0) > 0)
+      .sort((a, b) => (b.usdc ?? 0) - (a.usdc ?? 0));
+  }, [yearTokens]);
+
+  const yearTokenSegments = useMemo(() => {
+    const sorted = yearPricedTokens;
+    const top = sorted.slice(0, 8);
+    const rest = sorted.slice(8);
+    const segs: {
+      key: string;
+      label: string;
+      amount: string;
+      value: number;
+      color: string;
+    }[] = top.map((t, i) => {
+      return {
+        key: `${t.symbol}:${i}`,
+        label: t.symbol,
+        amount: t.amount,
+        value: t.usdc ?? 0,
+        color: tokenColor(t, i),
+      };
+    });
+    if (rest.length > 0) {
+      segs.push({
+        key: "other",
+        label: `Other ${rest.length}`,
+        amount: "",
+        value: rest.reduce((s, t) => s + (t.usdc ?? 0), 0),
+        color: OTHER_COLOR,
+      });
+    }
+    return segs;
+  }, [yearPricedTokens]);
+
+  const yearSummary = useMemo(() => {
+    const fees = monthSeries.reduce((s, m) => s + m.fees, 0);
+    const inc = monthSeries.reduce((s, m) => s + m.inc, 0);
+    const active = monthSeries.filter((m) => m.fees + m.inc > 0);
+    const best = [...active].sort(
+      (a, b) => b.fees + b.inc - (a.fees + a.inc),
+    )[0];
+    const totalPools = yearChains.reduce((s, c) => s + c.pools, 0);
+    const topToken = [...yearTokens].sort(
+      (a, b) => (b.usdc ?? 0) - (a.usdc ?? 0),
+    )[0];
+    return {
+      fees,
+      inc,
+      activeMonths: active.length,
+      bestMonth: best,
+      avgPerMonth: active.length > 0 ? (fees + inc) / active.length : 0,
+      totalPools,
+      topChain: yearChains[0],
+      topToken,
+    };
+  }, [monthSeries, yearChains, yearTokens]);
 
   const activeMonthLabel = months.find((m) => m.key === monthKey)?.label ?? monthKey;
 
+  async function handleResetLocalData() {
+    const ok = window.confirm(
+      "Delete all local ledger data? You will need to sync again.",
+    );
+    if (!ok) return;
+    await resetAll();
+    window.location.assign("/");
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {versionMismatch && (
+        <VersionWarning onReset={() => void handleResetLocalData()} />
+      )}
       <header className="sticky top-0 z-40 border-b border-accent-10 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
@@ -826,7 +1035,7 @@ export function LedgerView({ year }: { year: string }) {
             <div className="skeleton h-56 rounded-2xl" />
           </div>
         )}
-        {loaded && !error && !ledger && (
+        {loaded && !error && !ledger && !versionMismatch && (
           <div className="rounded-2xl border border-dashed border-accent-20 py-16 text-center">
             <p className="text-sm text-accent-50">
               No snapshot found for {year}. Sync this year on the home page first.
@@ -845,9 +1054,12 @@ export function LedgerView({ year }: { year: string }) {
           <>
             <section className="rise-in grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
               <div className="rounded-2xl bg-accent-5 p-5">
-                <div className="flex items-center gap-2 text-xs text-accent-50">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-accent-50">
                   <span className="h-1.5 w-1.5 rounded-full bg-green-50" />
-                  Data as of {fmtDate(ledger.generatedAt)}
+                  <span>Data as of {fmtDate(ledger.generatedAt)}</span>
+                  <span className="text-accent-40">
+                    · {ledger.nfts.length} NFT{ledger.nfts.length === 1 ? "" : "s"}
+                  </span>
                 </div>
                 <div className="mt-3 text-[11px] font-medium uppercase tracking-wide text-accent-50">
                   {ledger.year} Yearly Rewards
@@ -855,38 +1067,75 @@ export function LedgerView({ year }: { year: string }) {
                 <div className="mt-1 text-4xl font-semibold tracking-tight tabular-nums text-brand-40 sm:text-5xl">
                   {fmtUsdc(ledger.yearAccruedUsdc)}
                 </div>
-                <div className="mt-4 grid grid-cols-3 gap-3">
+                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div>
                     <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                      NFT
+                      Fees
                     </div>
                     <div className="text-base font-semibold tabular-nums">
-                      {ledger.nfts.length}
+                      {fmtUsdc(yearSummary.fees)}
                     </div>
                   </div>
                   <div>
                     <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                      Monthly Rewards
+                      Incentives
                     </div>
                     <div className="text-base font-semibold tabular-nums">
-                      {fmtUsdc(monthTotal)}
+                      {fmtUsdc(yearSummary.inc)}
                     </div>
                   </div>
                   <div>
                     <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                      Monthly Pools
+                      Active Months
                     </div>
                     <div className="text-base font-semibold tabular-nums">
-                      {monthPools}
+                      {yearSummary.activeMonths}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
+                      Avg / Month
+                    </div>
+                    <div className="text-base font-semibold tabular-nums">
+                      {fmtUsdc(yearSummary.avgPerMonth)}
                     </div>
                   </div>
                 </div>
-                <div className="mt-4">
-                  <Sparkline values={yearSpark} />
+                <div className="mt-4 grid gap-2 border-t border-accent-10 pt-3 text-[11px] sm:grid-cols-3">
+                  <div className="flex items-center justify-between gap-2 sm:block">
+                    <span className="text-accent-50">Best Month</span>
+                    <div className="font-semibold tabular-nums">
+                      {yearSummary.bestMonth
+                        ? `${yearSummary.bestMonth.label} · ${fmtUsdc(
+                            yearSummary.bestMonth.fees + yearSummary.bestMonth.inc,
+                          )}`
+                        : "—"}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 sm:block">
+                    <span className="text-accent-50">Top Chain</span>
+                    <div className="font-semibold tabular-nums">
+                      {yearSummary.topChain
+                        ? `${yearSummary.topChain.chain.toUpperCase()} · ${fmtUsdc(
+                            yearSummary.topChain.rewards,
+                          )}`
+                        : "—"}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 sm:block">
+                    <span className="text-accent-50">Top Token</span>
+                    <div className="font-semibold tabular-nums">
+                      {yearSummary.topToken
+                        ? `${yearSummary.topToken.symbol} · ${fmtUsdc(
+                            yearSummary.topToken.usdc ?? 0,
+                          )}`
+                        : "—"}
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-accent-5 p-5">
+              <div className="self-start rounded-2xl bg-accent-5 p-5">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-semibold">Monthly Reward Trend</h2>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-accent-50">
@@ -916,9 +1165,57 @@ export function LedgerView({ year }: { year: string }) {
               </div>
             </section>
 
-            <section className="mt-6 grid gap-4 lg:grid-cols-[1.55fr_.85fr]">
+            <section className="mt-6 grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="rounded-2xl bg-accent-5 p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-xs font-semibold">Top tokens received this year</h3>
+                    <span className="text-[10px] text-accent-50">Sorted by rewards</span>
+                  </div>
+                  <div className="mt-3 flex items-center gap-4">
+                    <Donut segments={yearTokenSegments} size="sm" />
+                    <div className="min-w-0 flex-1 space-y-2 text-[11px]">
+                      {yearTokenSegments.map((seg) => {
+                        const isOther = seg.key === "other";
+                        const content = (
+                          <>
+                            <span className="inline-flex min-w-0 items-center gap-1.5 text-accent-50">
+                              <span
+                                className="h-2 w-2 shrink-0 rounded-full"
+                                style={{ backgroundColor: seg.color }}
+                              />
+                              <span className="truncate">{seg.label}</span>
+                              {seg.amount && (
+                                <span className="shrink-0 tabular-nums text-accent-40">
+                                  {fmtAmount(seg.amount)}
+                                </span>
+                              )}
+                            </span>
+                            <span className="shrink-0 font-semibold tabular-nums">
+                              {fmtUsdc(seg.value)}
+                            </span>
+                          </>
+                        );
+                        return isOther ? (
+                          <button
+                            key={seg.key}
+                            type="button"
+                            onClick={() => setOtherOpen(true)}
+                            className="flex w-full items-center justify-between gap-3 rounded-lg text-left transition-colors hover:bg-accent-10"
+                          >
+                            {content}
+                          </button>
+                        ) : (
+                          <div key={seg.key} className="flex items-center justify-between gap-3">
+                            {content}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-xl font-semibold tracking-tight">
                       {activeMonthLabel} Allocation Details
@@ -935,32 +1232,6 @@ export function LedgerView({ year }: { year: string }) {
                       )}
                     </div>
                   </div>
-                  <div className="flex gap-5">
-                    <div className="text-right">
-                      <div className="text-base font-semibold tabular-nums">
-                        {fmtUsdc(monthTotal)}
-                      </div>
-                      <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                        Monthly Rewards
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-base font-semibold tabular-nums">
-                        {monthNfts.length}
-                      </div>
-                      <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                        NFT
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-base font-semibold tabular-nums">
-                        {fmtNum6(monthIdle)}
-                      </div>
-                      <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                        Idle Voting Power
-                      </div>
-                    </div>
-                  </div>
                 </div>
 
                 {monthNfts.length === 0 ? (
@@ -969,12 +1240,11 @@ export function LedgerView({ year }: { year: string }) {
                   </div>
                 ) : (
                   <>
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                      {monthNfts.map(({ nft, month }) => (
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {monthNfts.map(({ nft }) => (
                         <NftCard
                           key={nft.tokenId}
                           nft={nft}
-                          month={month}
                           active={selected?.nft.tokenId === nft.tokenId}
                           onSelect={() => setNftId(nft.tokenId)}
                         />
@@ -989,127 +1259,65 @@ export function LedgerView({ year }: { year: string }) {
                               #{selected.nft.tokenId} Allocation Details
                             </h3>
                             {selected.nft.held === true && <Badge tone="muted">Held</Badge>}
-                            {selected.nft.claimed ? (
-                              <Badge tone="muted">Claimed</Badge>
-                            ) : (
-                              <Badge tone="muted">Unclaimed</Badge>
-                            )}
-                            {selected.nft.verified ? (
-                              <Badge tone="ok">Verified</Badge>
-                            ) : (
-                              <Badge tone="muted">Unverified</Badge>
-                            )}
-                            {selected.nft.suspect && <Badge tone="bad">SUSPECT</Badge>}
-                          </div>
-                          <div className="flex items-center gap-4">
-                            <div className="text-right">
-                              <div className="text-sm font-semibold tabular-nums">
-                                {fmtUsdc(selected.month.totalUsdc)}
-                              </div>
-                              <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                                Monthly Rewards
-                              </div>
-                            </div>
-                            <div className="text-right">
-                              <div className="text-sm font-semibold tabular-nums">
-                                {selected.month.pools.length}
-                              </div>
-                              <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                                Pools
-                              </div>
-                            </div>
-                            <div className="text-right">
-                              <div
-                                className={`text-sm font-semibold tabular-nums ${
-                                  selected.month.coarse ? "text-accent-40" : "text-foreground"
-                                }`}
-                              >
-                                {fmtPower6(selected.month.idlePower)}
-                              </div>
-                              <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                                Idle Voting Power
-                              </div>
-                            </div>
-                            <div className="text-right">
-                              <div
-                                className={`text-sm font-semibold tabular-nums ${
-                                  selected.month.coarse ? "text-accent-40" : "text-foreground"
-                                }`}
-                              >
-                                {fmtPower6(selected.month.assignedAvg)}
-                              </div>
-                              <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                                Assigned Avg
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="mt-5 grid gap-5 md:grid-cols-[auto_1fr]">
-                          <div className="flex items-center gap-4">
-                            <Donut segments={selectedChains} />
-                            <div className="space-y-2 text-[11px]">
-                              {selectedChains.map((seg) => (
-                                <div key={seg.chain}>
-                                  <div className="inline-flex items-center gap-1.5 text-accent-50">
-                                    <span
-                                      className="h-2 w-2 rounded-full"
-                                      style={{ backgroundColor: chainColor(seg.chain) }}
-                                    />
-                                    {seg.chain}
-                                  </div>
-                                  <div className="mt-0.5 font-semibold tabular-nums">
-                                    {fmtUsdc(seg.value)}
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center justify-between">
-                              <h4 className="text-xs font-semibold">Pool Reward Ranking</h4>
-                              <span className="text-[10px] text-accent-50">Sorted by rewards</span>
-                            </div>
-                            <div className="mt-3">
-                              <PoolBars pools={selected.month.pools} />
-                            </div>
                           </div>
                         </div>
 
                         <div className="mt-5">
-                          <h4 className="text-xs font-semibold">Token Composition</h4>
+                          <h4 className="text-xs font-semibold">Summary</h4>
                           <div className="mt-2">
-                            <TokenTotals totals={selected.month.totals} />
+                            <SummaryTable month={selected.month} />
                           </div>
                         </div>
 
                         <div className="mt-5">
-                          <h4 className="text-xs font-semibold">Pool Details</h4>
+                          <div className="flex items-center justify-between">
+                            <h4 className="text-xs font-semibold">Pool Reward Ranking</h4>
+                            <span className="text-[10px] text-accent-50">Sorted by rewards</span>
+                          </div>
+                          <div className="mt-3">
+                            <PoolBars pools={selected.month.pools} />
+                          </div>
+                        </div>
+
+                        <div className="mt-5">
+                          <h4 className="text-xs font-semibold">Pools</h4>
                           <div className="mt-2">
                             <PoolTable pools={selected.month.pools} />
                           </div>
                         </div>
 
                         <div className="mt-5">
-                          <h4 className="text-xs font-semibold">
-                            Contract Total Unclaimed
-                          </h4>
-                          <div className="mt-2">
-                            <TokenTotals
-                              totals={selected.nft.contractTotalUnclaimed.map(
-                                (item) => ({
-                                  ...item,
-                                  usdc: null,
-                                }),
-                              )}
-                            />
+                          <div className="flex items-center justify-between gap-3">
+                            <h4 className="text-xs font-semibold">Token Composition</h4>
+                            {(() => {
+                              const unpriced = selected.month.totals.filter(
+                                (t) => t.usdc == null,
+                              ).length;
+                              const allUnpriced =
+                                selected.month.totals.length > 0 &&
+                                unpriced === selected.month.totals.length;
+                              const total = selected.month.totals.reduce(
+                                (s, t) => s + (t.usdc ?? 0),
+                                0,
+                              );
+                              return (
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-semibold tabular-nums">
+                                    {selected.month.totals.length === 0 || allUnpriced
+                                      ? "—"
+                                      : fmtUsdc(total)}
+                                  </span>
+                                  {unpriced > 0 && (
+                                    <span className="rounded-full bg-amber-50/15 px-2 py-0.5 text-[10px] font-medium text-amber-50">
+                                      {unpriced} unpriced
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })()}
                           </div>
-                        </div>
-
-                        <div className="mt-5">
-                          <h4 className="text-xs font-semibold">Year Totals</h4>
                           <div className="mt-2">
-                            <YearTotals items={selected.nft.yearTotals} />
+                            <TokenComposition totals={selected.month.totals} />
                           </div>
                         </div>
                       </div>
@@ -1127,7 +1335,14 @@ export function LedgerView({ year }: { year: string }) {
                   <nav className="mt-3 grid grid-cols-2 gap-1.5">
                     {months.map((m) => {
                       const active = m.key === monthKey;
-                      const has = ledger.nfts.some((nft) => nft.months[m.key]);
+                      const has = ledger.nfts.some((nft) => {
+                        const rec = nft.months[m.key];
+                        return Boolean(
+                          rec &&
+                            ((rec.poolCount ?? rec.pools.length) > 0 ||
+                              rec.totalUsdc > 0),
+                        );
+                      });
                       const total = ledger.nfts.reduce(
                         (s, nft) => s + (nft.months[m.key]?.totalUsdc ?? 0),
                         0,
@@ -1159,48 +1374,43 @@ export function LedgerView({ year }: { year: string }) {
                       );
                     })}
                   </nav>
-
-                  {selected && (
-                    <div className="mt-4 border-t border-accent-10 pt-3">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-accent-50">
-                          #{selected.nft.tokenId} Full Year
-                        </span>
-                        <span className="tabular-nums">
-                          {fmtUsdc(
-                            selected.nft.yearTotals.reduce(
-                              (s, t) => s + (t.usdc ?? 0),
-                              0,
-                            ),
-                          )}
-                        </span>
-                      </div>
-                      <div className="mt-2">
-                        <Sparkline values={nftSpark} color="var(--brand-50)" />
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="mt-4 border-t border-accent-10 pt-3 text-[11px] text-accent-50">
-                    <div className="flex justify-between">
-                      <span>Full Year</span>
-                      <span className="tabular-nums text-foreground">
-                        {fmtUsdc(ledger.yearAccruedUsdc)}
-                      </span>
-                    </div>
-                    <div className="mt-1 flex justify-between">
-                      <span>NFT</span>
-                      <span className="tabular-nums text-foreground">
-                        {ledger.nfts.length}
-                      </span>
-                    </div>
-                  </div>
                 </div>
               </aside>
             </section>
           </>
         )}
       </div>
+
+      <Modal
+        open={otherOpen}
+        title="Other tokens"
+        onClose={() => setOtherOpen(false)}
+      >
+        <div className="max-h-[60vh] space-y-2.5 overflow-y-auto overscroll-contain pr-1">
+          {yearPricedTokens.slice(8).map((t, i) => (
+            <div key={`${t.symbol}:${i}`}>
+              <div className="flex items-center justify-between gap-3 text-[11px]">
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: OTHER_COLOR }}
+                  />
+                  <span className="truncate font-medium">{t.symbol}</span>
+                  <span className="shrink-0 rounded bg-accent-10 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-accent-50">
+                    {t.chain.toUpperCase()}
+                  </span>
+                  <span className="shrink-0 tabular-nums text-accent-50">
+                    {fmtAmount(t.amount)}
+                  </span>
+                </span>
+                <span className="shrink-0 tabular-nums text-accent-50">
+                  {t.usdc == null ? "—" : fmtUsdc(t.usdc)}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Modal>
 
       <SupportModal
         open={supportOpen}

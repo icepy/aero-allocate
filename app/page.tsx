@@ -7,6 +7,7 @@ import { getAddress } from "viem";
 import {
   getAddress as getStoredAddress,
   getKey,
+  listSnapshotVersions,
   listYears,
   putSnapshot,
   putYear,
@@ -18,6 +19,7 @@ import {
 } from "../lib/store";
 import {
   CHAIN_KEYS,
+  LEDGER_VERSION,
   openBaseChain,
   runLedger,
   type NftOut,
@@ -25,6 +27,7 @@ import {
 import { discoverOwned } from "../lib/ledger/discover";
 import { compose } from "../lib/ledger/compose";
 import { Modal } from "./_components/modal";
+import { VersionWarning } from "./_components/version-warning";
 import { SupportModal } from "./support-modal";
 import { fmtUsdc } from "../lib/format";
 
@@ -175,24 +178,29 @@ export default function Page() {
   const [lines, setLines] = useState<string[]>([]);
   const [syncNotice, setSyncNotice] = useState("");
   const [syncError, setSyncError] = useState("");
+  const [versionMismatch, setVersionMismatch] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      const [storedKey, addressResult, records] = await Promise.all([
+      const [storedKey, addressResult, records, versions] = await Promise.all([
         getKey(),
         getStoredAddress().then(
           (value) => ({ ok: true, value }),
           () => ({ ok: false, value: null }),
         ),
         listYears(),
+        listSnapshotVersions(),
       ]);
       if (cancelled) return;
       setKeyState(storedKey);
       setAddressState(addressResult.value);
       setAddressError(!addressResult.ok);
       setYearRecords(records);
+      setVersionMismatch(
+        versions.some((item) => item.version !== LEDGER_VERSION),
+      );
       const currentYear = new Date().getFullYear();
       const list: number[] = [];
       for (let y = currentYear; y >= MIN_YEAR; y--) list.push(y);
@@ -375,6 +383,16 @@ export default function Page() {
     setLines([]);
   }
 
+  async function handleResetLocalData() {
+    const ok = window.confirm(
+      "Delete all local ledger data? You will need to sync again.",
+    );
+    if (!ok) return;
+    await resetAll();
+    setYearRecords(await listYears());
+    setVersionMismatch(false);
+  }
+
   async function handleRemoveYear(target: number) {
     const ok = window.confirm(`Delete the ${target} ledger?`);
     if (!ok) return;
@@ -404,6 +422,9 @@ export default function Page() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {versionMismatch && (
+        <VersionWarning onReset={() => void handleResetLocalData()} />
+      )}
       <header className="sticky top-0 z-40 border-b border-accent-10 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">

@@ -98,8 +98,11 @@ export interface UnclaimedNft {
   unclaimed: UnclaimedRow[]
 }
 
+export const LEDGER_VERSION = 3 as const
+export const UNCLAIMED_VERSION = 1 as const
+
 export interface UnclaimedFile {
-  version: 1
+  version: typeof UNCLAIMED_VERSION
   generatedAt: string
   coverage: { chain: string; pools: number; ok: boolean; error?: string }[]
   nfts: UnclaimedNft[]
@@ -157,7 +160,7 @@ export interface NftOut {
 }
 
 export interface LedgerFile {
-  version: 2
+  version: typeof LEDGER_VERSION
   address?: string
   year: number
   generatedAt: string
@@ -989,7 +992,7 @@ export async function runLedger(opts: RunOptions): Promise<LedgerFile> {
   emit({ phase: 'done', message: `unpriced: ${[...unpriced].join(', ') || 'none'}` })
 
   return {
-    version: 2,
+    version: LEDGER_VERSION,
     year,
     generatedAt: new Date().toISOString(),
     coverage,
@@ -1075,5 +1078,5 @@ export async function runUnclaimed(opts: UnclaimedOptions): Promise<UnclaimedFil
     .sort((a, b) => Number(a.tokenId) - Number(b.tokenId))
 
   emit({ phase: 'done', message: `unclaimed nfts ${nfts.length}` })
-  return { version: 1, generatedAt: new Date().toISOString(), coverage, nfts }
+  return { version: UNCLAIMED_VERSION, generatedAt: new Date().toISOString(), coverage, nfts }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { fmtUsdc, type TokenAmount } from "@/lib/format";
+import type { TokenAmount } from "@/lib/format";
 
 export type Pool = {
   chain: string;
@@ -9,16 +9,18 @@ export type Pool = {
   gauge: string;
   pool: string;
   symbol: string;
-  poolCollectedFees: TokenAmount[];
-  poolCollectedIncentives: TokenAmount[];
-  yourFees: TokenAmount[];
-  yourIncentives: TokenAmount[];
+  vrm: string;
+  weight: string;
+  shareOfMonth: number;
+  accruedFees: TokenAmount[];
+  accruedIncentives: TokenAmount[];
 };
 
 export type MonthData = {
   coarse: boolean;
   idlePower: string;
   assignedAvg: string;
+  poolCount: number;
   pools: Pool[];
   totals: TokenAmount[];
   totalUsdc: number;
@@ -27,10 +29,6 @@ export type MonthData = {
 export type NftData = {
   tokenId: string;
   held: boolean | null;
-  claimed: boolean;
-  verified: boolean;
-  suspect: boolean;
-  contractTotalUnclaimed: { token: string; symbol: string; amount: string; chain?: string }[];
   yearTotals: TokenAmount[];
   months: Record<string, MonthData>;
 };
@@ -83,12 +81,10 @@ export function Badge({
 
 export function NftCard({
   nft,
-  month,
   active,
   onSelect,
 }: {
   nft: NftData;
-  month: MonthData;
   active: boolean;
   onSelect: () => void;
 }) {
@@ -96,45 +92,13 @@ export function NftCard({
     <button
       type="button"
       onClick={onSelect}
-      className={`w-full rounded-2xl p-4 text-left transition-colors ${
+      aria-pressed={active}
+      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-left text-sm font-semibold transition-colors ${
         active ? "bg-brand-5 ring-1 ring-brand-40" : "bg-accent-5 hover:bg-accent-10"
       }`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold">#{nft.tokenId}</span>
-        <div className="flex flex-wrap items-center justify-end gap-1">
-          {nft.held === true && <Badge tone="muted">Held</Badge>}
-          {nft.claimed ? (
-            <Badge tone="muted">Claimed</Badge>
-          ) : (
-            <Badge tone="muted">Unclaimed</Badge>
-          )}
-          {nft.verified ? (
-            <Badge tone="ok">Verified</Badge>
-          ) : (
-            <Badge tone="muted">Unverified</Badge>
-          )}
-          {nft.suspect && <Badge tone="bad">SUSPECT</Badge>}
-        </div>
-      </div>
-      <div className="mt-3 text-xl font-semibold tabular-nums">
-        {fmtUsdc(month.totalUsdc)}
-      </div>
-      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-accent-50">
-        <span>{month.pools.length} pools</span>
-        <span>
-          Idle{" "}
-          <span className={month.coarse ? "text-accent-40" : "text-foreground"}>
-            {fmtPower6(month.idlePower)}
-          </span>
-        </span>
-        <span>
-          Assigned{" "}
-          <span className={month.coarse ? "text-accent-40" : "text-foreground"}>
-            {fmtPower6(month.assignedAvg)}
-          </span>
-        </span>
-      </div>
+      <span>#{nft.tokenId}</span>
+      {nft.held === true && <Badge tone="muted">Held</Badge>}
     </button>
   );
 }

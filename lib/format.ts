@@ -3,6 +3,9 @@ export type TokenAmount = {
   token: string;
   symbol: string;
   amount: string;
+  decimals?: number | null;
+  price?: number | null;
+  priceTs?: number;
   usdc?: number | null;
 };
 
