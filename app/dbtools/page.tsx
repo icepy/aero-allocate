@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { openDb } from "../../lib/store";
-import mockLedger from "../../test/data/ledger-token-20261228T125622Z.json";
 
 type StoreName = "meta" | "years" | "snapshots" | "progress";
 
@@ -108,15 +107,7 @@ export default function DbToolsPage() {
 
   function openAdd() {
     setEditingKey(null);
-    setEditorText(
-      store === "snapshots"
-        ? JSON.stringify({ year: 2026, data: mockLedger }, null, 2)
-        : store === "meta"
-          ? JSON.stringify({ k: "", v: "" }, null, 2)
-          : store === "years"
-            ? JSON.stringify({ year: 2026, status: "ready" }, null, 2)
-            : JSON.stringify({ id: "2026|base", payload: {} }, null, 2),
-    );
+    setEditorText("");
     setEditorKey((k) => k + 1);
     setEditorOpen(true);
     setNotice("");
@@ -309,20 +300,6 @@ export default function DbToolsPage() {
               >
                 Save
               </button>
-              {store === "snapshots" && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditorText(
-                      JSON.stringify({ year: 2026, data: mockLedger }, null, 2),
-                    );
-                    setEditorKey((k) => k + 1);
-                  }}
-                  className="rounded-xl bg-accent-10 px-4 py-2 text-xs font-medium transition-colors hover:bg-accent-20"
-                >
-                  Fill mock data (2026)
-                </button>
-              )}
             </div>
           </div>
         )}
