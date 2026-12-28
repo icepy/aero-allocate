@@ -25,6 +25,7 @@ type Ledger = {
   generatedAt: string;
   coverage?: { chain: string; pools: number; ok: boolean; error?: string }[];
   nfts: NftData[];
+  portfolio?: Record<string, { apr?: number | null }>;
   yearAccruedUsdc: number;
   yearApr?: number | null;
   aeroPrice?: number | null;
@@ -940,9 +941,16 @@ function PoolTable({ pools }: { pools: Pool[] }) {
   );
 }
 
-function SummaryTable({ month }: { month: MonthData }) {
+function SummaryTable({
+  month,
+  apr,
+}: {
+  month: MonthData;
+  apr: number | null;
+}) {
   const rows = [
     { label: "Monthly Rewards", value: fmtUsdc(month.totalUsdc), muted: false },
+    { label: "APR", value: fmtApr(apr), muted: false },
     {
       label: "Pools",
       value: String(month.poolCount ?? month.pools.length),
@@ -1091,11 +1099,12 @@ export function LedgerView({ year }: { year: string }) {
   const monthAprSeries = useMemo(() => {
     if (!ledger) return [];
     return months.map((m) => {
-      const vals = ledger.nfts
-        .map((nft) => nft.months[m.key]?.apr)
-        .filter((v): v is number => v != null && Number.isFinite(v));
-      const apr = vals.length > 0 ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
-      return { key: m.key, label: m.label, apr };
+      const apr = ledger.portfolio?.[m.key]?.apr;
+      return {
+        key: m.key,
+        label: m.label,
+        apr: apr != null && Number.isFinite(apr) ? apr : null,
+      };
     });
   }, [ledger, months]);
 
@@ -1510,7 +1519,10 @@ export function LedgerView({ year }: { year: string }) {
                         <div className="mt-5">
                           <h4 className="text-xs font-semibold">Summary</h4>
                           <div className="mt-2">
-                            <SummaryTable month={selected.month} />
+                            <SummaryTable
+                              month={selected.month}
+                              apr={selected.month.apr ?? null}
+                            />
                           </div>
                         </div>
 
