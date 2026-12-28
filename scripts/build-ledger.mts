@@ -28,7 +28,7 @@ if (!year || !tokenIds?.length) {
 const key = process.env.ALCHEMY_KEY
 if (!key && !values.replay) { console.error('missing ALCHEMY_KEY'); process.exit(1) }
 
-const OUT_DIR = path.join('scripts', 'data')
+const OUT_DIR = path.join('test', 'data')
 const stamp = () => new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
 
 let replay: Map<string, string> | undefined

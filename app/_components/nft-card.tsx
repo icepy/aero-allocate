@@ -20,6 +20,9 @@ export type MonthData = {
   coarse: boolean;
   idlePower: string;
   assignedAvg: string;
+  apr: number | null;
+  lockedAvg: string;
+  lockedFallback: boolean;
   poolCount: number;
   pools: Pool[];
   totals: TokenAmount[];

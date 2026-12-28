@@ -26,6 +26,10 @@ type Ledger = {
   coverage?: { chain: string; pools: number; ok: boolean; error?: string }[];
   nfts: NftData[];
   yearAccruedUsdc: number;
+  yearApr?: number | null;
+  aeroPrice?: number | null;
+  aeroPriceToken?: string | null;
+  aeroPriceTs?: number;
 };
 
 const MONTH_LABELS = [
@@ -44,14 +48,38 @@ const MONTH_LABELS = [
 ];
 
 const CHAIN_COLOR: Record<string, string> = {
-  base: "#154afa",
-  op: "#fca5a5",
-  arb: "#7dd3fc",
-  eth: "#a5b4fc",
-  ink: "#f0abfc",
-  robinhood: "#86efac",
-  arc: "#fdba74",
-  elysium: "#fcd34d",
+  base: "#0232ff",
+  op: "#ff0000",
+  arb: "#203147",
+  eth: "#637eea",
+  ink: "#7132f5",
+  robinhood: "#cdff00",
+  arc: "#392d60",
+  elysium: "#34869d",
+  bnb: "#f1b90a",
+  linea: "#000000",
+  mode: "#d7ff01",
+  hyperevm: "#6ddab2",
+  unichain: "#f50db4",
+  avalanche: "#e84142",
+  sonic: "#000000",
+  hyperliquid: "#6ddab2",
+  celo: "#fdff42",
+  worldchain: "#14110c",
+  bob: "#ed440d",
+  monad: "#836ef9",
+  zksync: "#000000",
+  gnosis: "#07795b",
+  scroll: "#ffebd2",
+  polygon: "#8247e5",
+  zora: "#6972c1",
+  soneium: "#0d0c00",
+  fraxtal: "#000000",
+  manta: "#72b5ed",
+  plasma: "#12241f",
+  opinion: "#fe5917",
+  mantle: "#000000",
+  berachain: "#96532c",
 };
 
 const FEE_COLOR = "var(--brand-40)";
@@ -87,6 +115,18 @@ function fmtAxis(value: number) {
   if (value >= 1) return `$${value.toFixed(1)}`;
   if (value >= 0.01) return `$${value.toFixed(2)}`;
   return `$${value.toPrecision(2)}`;
+}
+
+function fmtApr(value: number | null | undefined) {
+  if (value == null || !Number.isFinite(value)) return "—";
+  return `${value.toFixed(2)}%`;
+}
+
+function fmtAprAxis(value: number) {
+  if (value === 0) return "0%";
+  if (value >= 10) return `${value.toFixed(0)}%`;
+  if (value >= 1) return `${value.toFixed(1)}%`;
+  return `${value.toFixed(2)}%`;
 }
 
 function fmtAmount(raw: string) {
@@ -418,6 +458,182 @@ function StackedBars({
                     <span>Total</span>
                     <span className="tabular-nums">{fmtUsdc(total)}</span>
                   </div>
+                </div>
+              </div>
+            );
+          })(),
+          document.body,
+        )}
+    </div>
+  );
+}
+
+function AprTrend({
+  months,
+  selectedKey,
+  onSelect,
+}: {
+  months: { key: string; label: string; apr: number | null }[];
+  selectedKey: string;
+  onSelect: (key: string) => void;
+}) {
+  const [tip, setTip] = useState<{ x: number; y: number; i: number } | null>(null);
+  const values = months.map((m) => m.apr).filter((v): v is number => v != null && Number.isFinite(v));
+  const max = Math.max(...values, 0);
+  const top = niceMax(max);
+  const plotH = 150;
+  const padT = 18;
+  const padB = 26;
+  const height = padT + plotH + padB;
+  const width = 560;
+  const axisPad = 44;
+  const slot = (width - axisPad) / months.length;
+  const ticks = [0, 0.5, 1];
+  const points = months.map((m, i) => {
+    const x = axisPad + i * slot + slot / 2;
+    const y = m.apr == null || !Number.isFinite(m.apr)
+      ? null
+      : padT + plotH * (1 - Math.max(0, m.apr) / top);
+    return { x, y };
+  });
+  const segments: { x1: number; y1: number; x2: number; y2: number }[] = [];
+  let prev: { x: number; y: number } | null = null;
+  for (const p of points) {
+    if (p.y == null) {
+      prev = null;
+      continue;
+    }
+    if (prev) segments.push({ x1: prev.x, y1: prev.y, x2: p.x, y2: p.y });
+    prev = { x: p.x, y: p.y };
+  }
+
+  return (
+    <div>
+      <div className="overflow-x-auto">
+        <svg viewBox={`0 0 ${width} ${height}`} className="block h-auto w-full min-w-[420px]">
+          {ticks.map((t) => {
+            const y = padT + plotH * (1 - t);
+            return (
+              <g key={t}>
+                <line
+                  x1={axisPad}
+                  x2={width}
+                  y1={y}
+                  y2={y}
+                  stroke="var(--accent-10)"
+                  strokeDasharray={t === 0 ? undefined : "3 4"}
+                />
+                <text
+                  x={axisPad - 6}
+                  y={y + 3}
+                  fontSize="9"
+                  textAnchor="end"
+                  fill="var(--accent-50)"
+                >
+                  {fmtAprAxis(top * t)}
+                </text>
+              </g>
+            );
+          })}
+          {segments.map((s, i) => (
+            <line
+              key={`seg-${i}`}
+              x1={s.x1}
+              y1={s.y1}
+              x2={s.x2}
+              y2={s.y2}
+              stroke="var(--brand-40)"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          ))}
+          {months.map((m, i) => {
+            const p = points[i]!;
+            const active = m.key === selectedKey;
+            const baseY = padT + plotH;
+            return (
+              <g
+                key={m.key}
+                className="cursor-pointer"
+                onClick={() => onSelect(m.key)}
+                onMouseMove={(e) => setTip({ x: e.clientX, y: e.clientY, i })}
+                onMouseLeave={() => setTip(null)}
+              >
+                <rect
+                  x={axisPad + i * slot}
+                  y={padT}
+                  width={slot}
+                  height={plotH}
+                  fill="transparent"
+                />
+                {p.y != null && (
+                  <circle
+                    cx={p.x}
+                    cy={p.y}
+                    r={active ? 4 : 3}
+                    fill="var(--brand-40)"
+                    stroke="var(--bg)"
+                    strokeWidth="1.5"
+                  />
+                )}
+                <text
+                  x={p.x}
+                  y={baseY + 16}
+                  fontSize="10"
+                  textAnchor="middle"
+                  fill={active ? "var(--fg)" : "var(--accent-50)"}
+                  fontWeight={active ? 600 : 400}
+                >
+                  {m.label}
+                </text>
+                {active && (
+                  <rect
+                    x={p.x - 8}
+                    y={baseY + 21}
+                    width={16}
+                    height={2}
+                    rx={1}
+                    fill="var(--brand-40)"
+                  />
+                )}
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+      {tip &&
+        typeof document !== "undefined" &&
+        createPortal(
+          (() => {
+            const m = months[tip.i];
+            if (!m) return null;
+            const tipW = 180;
+            const tipH = 72;
+            const left = Math.max(
+              8,
+              Math.min(tip.x + 14, window.innerWidth - tipW - 8),
+            );
+            const topPos = Math.max(
+              8,
+              Math.min(tip.y + 14, window.innerHeight - tipH - 8),
+            );
+            return (
+              <div
+                className="pointer-events-none fixed z-50 w-44 rounded-xl border border-accent-20 bg-background px-3 py-2 shadow-lg"
+                style={{ left, top: topPos }}
+              >
+                <div className="text-xs font-medium">{m.label}</div>
+                <div className="mt-1.5 flex items-center justify-between gap-4 text-[11px] text-accent-50">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: "var(--brand-40)" }}
+                    />
+                    APR
+                  </span>
+                  <span className="tabular-nums text-foreground">
+                    {fmtApr(m.apr)}
+                  </span>
                 </div>
               </div>
             );
@@ -872,6 +1088,17 @@ export function LedgerView({ year }: { year: string }) {
     });
   }, [ledger, months]);
 
+  const monthAprSeries = useMemo(() => {
+    if (!ledger) return [];
+    return months.map((m) => {
+      const vals = ledger.nfts
+        .map((nft) => nft.months[m.key]?.apr)
+        .filter((v): v is number => v != null && Number.isFinite(v));
+      const apr = vals.length > 0 ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
+      return { key: m.key, label: m.label, apr };
+    });
+  }, [ledger, months]);
+
   const yearChains = useMemo(() => {
     if (!ledger) return [];
     const map = new Map<string, { chain: string; pools: number; rewards: number }>();
@@ -1134,41 +1361,7 @@ export function LedgerView({ year }: { year: string }) {
                     </div>
                   </div>
                 </div>
-              </div>
-
-              <div className="self-start rounded-2xl bg-accent-5 p-5">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold">Monthly Reward Trend</h2>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-accent-50">
-                    <span className="inline-flex items-center gap-1">
-                      <span
-                        className="h-2 w-2 rounded-full"
-                        style={{ backgroundColor: FEE_COLOR }}
-                      />
-                      Fees
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span
-                        className="h-2 w-2 rounded-full"
-                        style={{ backgroundColor: INC_LIGHT_COLOR }}
-                      />
-                      Incentives
-                    </span>
-                  </div>
-                </div>
-                <div className="mt-3">
-                  <StackedBars
-                    months={monthSeries}
-                    selectedKey={monthKey}
-                    onSelect={setMonthKey}
-                  />
-                </div>
-              </div>
-            </section>
-
-            <section className="mt-6 grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
-              <div className="min-w-0">
-                <div className="rounded-2xl bg-accent-5 p-5">
+                <div className="mt-4 border-t border-accent-10 pt-3">
                   <div className="flex items-center justify-between gap-3">
                     <h3 className="text-xs font-semibold">Top tokens received this year</h3>
                     <span className="text-[10px] text-accent-50">Sorted by rewards</span>
@@ -1215,8 +1408,59 @@ export function LedgerView({ year }: { year: string }) {
                     </div>
                   </div>
                 </div>
+              </div>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-col gap-4">
+                <div className="flex-1 rounded-2xl bg-accent-5 p-5">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-semibold">Monthly Reward Trend</h2>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-accent-50">
+                      <span className="inline-flex items-center gap-1">
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: FEE_COLOR }}
+                        />
+                        Fees
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: INC_LIGHT_COLOR }}
+                        />
+                        Incentives
+                      </span>
+                    </div>
+                  </div>
+                  <div className="mt-3">
+                    <StackedBars
+                      months={monthSeries}
+                      selectedKey={monthKey}
+                      onSelect={setMonthKey}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex-1 rounded-2xl bg-accent-5 p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-sm font-semibold">Monthly APR Trend</h2>
+                    <span className="text-[10px] text-accent-50">
+                      {ledger.yearApr != null ? `Year ${fmtApr(ledger.yearApr)}` : "APR"}
+                    </span>
+                  </div>
+                  <div className="mt-3">
+                    <AprTrend
+                      months={monthAprSeries}
+                      selectedKey={monthKey}
+                      onSelect={setMonthKey}
+                    />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section className="mt-6 grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-xl font-semibold tracking-tight">
                       {activeMonthLabel} Allocation Details

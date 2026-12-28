@@ -37,9 +37,36 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 <!-- END:nextjs-agent-feedback -->
 
-开工约定
+## 工作方式
+- 只改当前工作区。跳过 git diff、git reflog、git fsck --lost-found。
+- 一次只改一个文件，最多两个，且要在清单里说明理由。
+- 不改与目标无关的文件，不重排格式，不做顺手清理。
+- 不新增依赖，不引入图表库。
+- 工具调用失败就跳过，在清单里报告，不重试。
+- 写完就停。
 
-- 只改当前工作区。不要找历史版本：跳过 git diff、git reflog、git fsck --lost-found。
-- 结尾只输出逐条对照清单，不要变更摘要，不要 diff。
-- 不跑 build、不跑 dev、不跑任何命令，写完就停
-- 工具调用失败就跳过并报告，不重试
+## 唯一允许的命令
+- `npx tsc --noEmit`，不带文件名
+- record / replay / verify 由人工执行，agent 不跑
+
+## 已定语义，不要重新讨论
+- runLedger 不关心领取；领取只属于 runUnclaimed
+- 池子行是否存在只看当月该池是否分到票权（wStart > 0n || wEnd > 0n），与金额无关
+- 每个池子恒两个币槽，0 值保留
+- 安静月份用空数组，不写两个 0
+- 12 个月键恒定输出，即使为空
+- coarse 是分辨率产物，不是"这个月空"
+- 状态关键读取用 readStrict（5 次后抛），可降级的用 read
+- 结构变更必须让旧快照判旧，不静默兼容旧数据
+- replay DIFF 需要判断；出现 `no replay for` 说明请求集合变了，必须重录
+
+## 版本号
+- payload 字段增、删、改名都要把导出常量加一
+- 只升，不复用
+
+## 字段
+- 不改既有字段名，只做新增
+
+## 输出
+- 只出逐条对照清单
+- 不贴完整文件，不贴 diff，不写变更摘要

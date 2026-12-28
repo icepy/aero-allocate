@@ -10,7 +10,7 @@ const entries: any[] = []
 const file = await runLedger({
   year: 2026, key: KEY,
   chainFilter: ['base','arc'], tokenIds: [TOKEN],
-  record: (e) => entries.push(e), onProgress: () => {},
+  record: (e) => entries.push(e), onProgress: (e) => console.log(e.line),
 })
 await fs.mkdir('test/fixtures', { recursive: true })
 await fs.writeFile(`test/fixtures/token-${TOKEN}-2026-12.rpc.json`, JSON.stringify(entries, null, 2))

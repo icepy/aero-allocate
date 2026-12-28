@@ -23,6 +23,7 @@ import {
   openBaseChain,
   runLedger,
   type NftOut,
+  type PortfolioMonth,
 } from "../lib/ledger/engine";
 import { discoverOwned } from "../lib/ledger/discover";
 import { compose } from "../lib/ledger/compose";
@@ -69,6 +70,52 @@ function isAbortError(err: unknown): boolean {
     err !== null &&
     (err as { name?: string }).name === "AbortError"
   );
+}
+
+function mergePortfolios(
+  list: Record<string, PortfolioMonth>[],
+  aeroPrice: number | null,
+): Record<string, PortfolioMonth> {
+  const acc = new Map<
+    string,
+    { totalUsdc: number; integral: bigint; windowSecs: number; fallback: boolean }
+  >();
+  for (const p of list) {
+    for (const [label, m] of Object.entries(p)) {
+      const cur = acc.get(label) ?? {
+        totalUsdc: 0,
+        integral: 0n,
+        windowSecs: 0,
+        fallback: false,
+      };
+      cur.totalUsdc += m.totalUsdc;
+      cur.integral += BigInt(m.lockedAvg) * BigInt(m.windowSecs);
+      cur.windowSecs = Math.max(cur.windowSecs, m.windowSecs);
+      cur.fallback = cur.fallback || m.fallback;
+      acc.set(label, cur);
+    }
+  }
+  const out: Record<string, PortfolioMonth> = {};
+  for (const [label, cur] of acc) {
+    const lockedAvg =
+      cur.windowSecs > 0 ? (cur.integral / BigInt(cur.windowSecs)).toString() : "0";
+    const principalUsd = aeroPrice == null ? 0 : Number(lockedAvg) / 1e18 * aeroPrice;
+    const apr =
+      BigInt(lockedAvg) === 0n ||
+      aeroPrice == null ||
+      cur.windowSecs < 86400 ||
+      principalUsd <= 0
+        ? null
+        : cur.totalUsdc / principalUsd * 365 / (cur.windowSecs / 86400) * 100;
+    out[label] = {
+      totalUsdc: cur.totalUsdc,
+      lockedAvg,
+      windowSecs: cur.windowSecs,
+      apr,
+      fallback: cur.fallback,
+    };
+  }
+  return out;
 }
 
 function AeroMark({ className = "h-7 w-7" }: { className?: string }) {
@@ -325,6 +372,8 @@ export default function Page() {
       console.log('discovered ids', discovery.ids);
 
       const reports: NftOut[][] = [];
+      const portfolios: Record<string, PortfolioMonth>[] = [];
+      let aeroPrice: number | null = null;
       for (let i = 0; i < discovery.ids.length; i++) {
         if (signal.aborted) throw new DOMException('cancelled', 'AbortError');
         const tokenId = discovery.ids[i]!;
@@ -341,9 +390,17 @@ export default function Page() {
           },
         });
         reports.push(file.nfts);
+        portfolios.push(file.portfolio);
+        if (aeroPrice == null) aeroPrice = file.aeroPrice;
       }
 
-      const ledger = compose(reports, currentAddress, targetYear, discovery);
+      const ledger = compose(
+        reports,
+        currentAddress,
+        targetYear,
+        discovery,
+        mergePortfolios(portfolios, aeroPrice),
+      );
 
       await putSnapshot({ year: targetYear, data: ledger });
       await putYear({
