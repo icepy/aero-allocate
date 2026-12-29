@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { openDb } from "../../lib/store";
+import { setLang, translate, useLang, useT } from "../../lib/i18n";
 
 type StoreName = "meta" | "years" | "snapshots" | "progress";
 
@@ -72,6 +73,8 @@ async function clearStore(store: StoreName): Promise<void> {
 }
 
 export default function DbToolsPage() {
+  const lang = useLang();
+  const t = useT();
   const [store, setStore] = useState<StoreName>("snapshots");
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(false);
@@ -129,28 +132,40 @@ export default function DbToolsPage() {
     try {
       parsed = JSON.parse(text);
     } catch (err) {
-      setError(`Invalid JSON: ${err instanceof Error ? err.message : String(err)}`);
+      setError(
+        `${t("Invalid JSON", "JSON 无效")}: ${err instanceof Error ? err.message : String(err)}`,
+      );
       return;
     }
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      setError("JSON must be an object");
+      setError(t("JSON must be an object", "JSON 必须是对象"));
       return;
     }
     const row = parsed as Row;
     if (row[keyPath] == null || row[keyPath] === "") {
-      setError(`Missing key field "${keyPath}"`);
+      setError(t(`Missing key field "${keyPath}"`, `缺少主键字段 "${keyPath}"`));
       return;
     }
     if (store === "snapshots") {
       if (typeof row.year !== "number" || !row.data || typeof row.data !== "object") {
-        setError("snapshots row must be { year: number, data: object }");
+        setError(
+          t(
+            "snapshots row must be { year: number, data: object }",
+            "snapshots 行必须是 { year: number, data: object }",
+          ),
+        );
         return;
       }
     }
     try {
       await putRow(store, row);
       setEditorOpen(false);
-      setNotice(`Saved ${store} key ${String(row[keyPath])}`);
+      setNotice(
+        t(
+          `Saved ${store} key ${String(row[keyPath])}`,
+          `已保存 ${store} 主键 ${String(row[keyPath])}`,
+        ),
+      );
       await refresh(store);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -159,12 +174,12 @@ export default function DbToolsPage() {
 
   async function handleDelete(row: Row) {
     const key = keyOf(store, row);
-    if (!window.confirm(`Delete ${store} key ${key}?`)) return;
+    if (!window.confirm(t(`Delete ${store} key ${key}?`, `删除 ${store} 主键 ${key}？`))) return;
     setError("");
     setNotice("");
     try {
       await deleteRow(store, key);
-      setNotice(`Deleted ${store} key ${key}`);
+      setNotice(t(`Deleted ${store} key ${key}`, `已删除 ${store} 主键 ${key}`));
       await refresh(store);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -172,12 +187,12 @@ export default function DbToolsPage() {
   }
 
   async function handleClear() {
-    if (!window.confirm(`Clear all rows in ${store}?`)) return;
+    if (!window.confirm(t(`Clear all rows in ${store}?`, `清空 ${store} 中的所有行？`))) return;
     setError("");
     setNotice("");
     try {
       await clearStore(store);
-      setNotice(`Cleared ${store}`);
+      setNotice(t(`Cleared ${store}`, `已清空 ${store}`));
       await refresh(store);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -193,15 +208,25 @@ export default function DbToolsPage() {
               Aero Allocate
             </Link>
             <span className="hidden text-xs text-accent-50 sm:inline">
-              Local DB Tools
+              {translate(lang, "dbtoolsSubtitle")}
             </span>
           </div>
-          <Link
-            href="/"
-            className="rounded-full bg-accent-5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent-10"
-          >
-            ← Home
-          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-label={translate(lang, "language")}
+              onClick={() => setLang(lang === "en" ? "zh" : "en")}
+              className="rounded-full bg-accent-5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent-10"
+            >
+              {lang === "en" ? "EN → 中文" : "中文 → EN"}
+            </button>
+            <Link
+              href="/"
+              className="rounded-full bg-accent-5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent-10"
+            >
+              {translate(lang, "home")}
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -210,7 +235,7 @@ export default function DbToolsPage() {
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">dbtools</h1>
             <p className="mt-1 text-xs text-accent-50">
-              Inspect and edit the local IndexedDB database (aero-allocate).
+              {translate(lang, "dbtoolsDesc")}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -219,14 +244,14 @@ export default function DbToolsPage() {
               onClick={openAdd}
               className="rounded-xl bg-brand-40 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-brand-50"
             >
-              + Add / Update
+              {t("+ Add / Update", "+ 新增 / 更新")}
             </button>
             <button
               type="button"
               onClick={() => void handleClear()}
               className="rounded-xl bg-accent-5 px-4 py-2 text-xs font-medium transition-colors hover:bg-accent-10"
             >
-              Clear table
+              {t("Clear table", "清空表")}
             </button>
           </div>
         </div>
@@ -270,20 +295,21 @@ export default function DbToolsPage() {
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-sm font-semibold">
                 {editingKey == null
-                  ? `Add / Update ${store}`
-                  : `Edit ${store} key ${editingKey}`}
+                  ? t(`Add / Update ${store}`, `新增 / 更新 ${store}`)
+                  : t(`Edit ${store} key ${editingKey}`, `编辑 ${store} 主键 ${editingKey}`)}
               </h2>
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
                 className="rounded-lg px-2 py-1 text-xs text-accent-50 transition-colors hover:bg-accent-10 hover:text-foreground"
               >
-                Close
+                {t("Close", "关闭")}
               </button>
             </div>
             <p className="mt-1 text-[11px] text-accent-50">
-              Key field: <span className="font-mono">{keyPath}</span>. Existing key
-              will be overwritten.
+              {t("Key field: ", "主键字段：")}
+              <span className="font-mono">{keyPath}</span>
+              {t(". Existing key will be overwritten.", "。已有主键将被覆盖。")}
             </p>
             <textarea
               key={editorKey}
@@ -298,7 +324,7 @@ export default function DbToolsPage() {
                 onClick={() => void saveEditor()}
                 className="rounded-xl bg-brand-40 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-brand-50"
               >
-                Save
+                {t("Save", "保存")}
               </button>
             </div>
           </div>
@@ -314,20 +340,20 @@ export default function DbToolsPage() {
               onClick={() => void refresh(store)}
               className="rounded-lg px-2 py-1 text-xs text-accent-50 transition-colors hover:bg-accent-10 hover:text-foreground"
             >
-              Refresh
+              {t("Refresh", "刷新")}
             </button>
           </div>
           {loading ? (
-            <div className="mt-4 text-xs text-accent-50">Loading…</div>
+            <div className="mt-4 text-xs text-accent-50">{t("Loading…", "加载中…")}</div>
           ) : rows.length === 0 ? (
-            <div className="mt-4 text-xs text-accent-50">No rows.</div>
+            <div className="mt-4 text-xs text-accent-50">{t("No rows.", "没有数据。")}</div>
           ) : (
             <table className="mt-3 w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-accent-10 text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                  <th className="py-2 pr-3 font-medium">Key</th>
-                  <th className="py-2 pr-3 font-medium">Preview</th>
-                  <th className="py-2 text-right font-medium">Actions</th>
+                  <th className="py-2 pr-3 font-medium">{t("Key", "主键")}</th>
+                  <th className="py-2 pr-3 font-medium">{t("Preview", "预览")}</th>
+                  <th className="py-2 text-right font-medium">{t("Actions", "操作")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -348,14 +374,14 @@ export default function DbToolsPage() {
                           onClick={() => openEdit(row)}
                           className="rounded-lg bg-accent-10 px-2.5 py-1 text-[11px] font-medium transition-colors hover:bg-accent-20"
                         >
-                          Edit
+                          {t("Edit", "编辑")}
                         </button>
                         <button
                           type="button"
                           onClick={() => void handleDelete(row)}
                           className="ml-2 rounded-lg bg-red-50/10 px-2.5 py-1 text-[11px] font-medium text-red-50 transition-colors hover:bg-red-50/20"
                         >
-                          Delete
+                          {t("Delete", "删除")}
                         </button>
                       </td>
                     </tr>

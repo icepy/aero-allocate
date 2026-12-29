@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SupportModal } from "../support-modal";
+import { useT } from "../../lib/i18n";
 
 function AeroMark({ className = "h-7 w-7" }: { className?: string }) {
   return (
@@ -36,6 +37,7 @@ function AeroMark({ className = "h-7 w-7" }: { className?: string }) {
 }
 
 export function NftHeader({ year }: { year?: number }) {
+  const t = useT();
   const [supportOpen, setSupportOpen] = useState(false);
   const [displayYear, setDisplayYear] = useState<number | null>(year ?? null);
 
@@ -55,7 +57,7 @@ export function NftHeader({ year }: { year?: number }) {
               </span>
             </Link>
             <span className="hidden text-xs text-accent-50 sm:inline">
-              sAERO Allocation Ledger
+              {t("sAERO Allocation Ledger", "sAERO 分配账本")}
               {displayYear != null ? ` · ${displayYear}` : ""}
             </span>
           </div>
@@ -64,14 +66,14 @@ export function NftHeader({ year }: { year?: number }) {
               href="/"
               className="rounded-full bg-accent-5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent-10"
             >
-              ← Back
+              {t("← Back", "← 返回")}
             </Link>
             <button
               type="button"
               onClick={() => setSupportOpen(true)}
               className="rounded-full bg-accent-5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent-10"
             >
-              ♥ Support
+              {t("♥ Support", "♥ 支持")}
             </button>
           </div>
         </div>

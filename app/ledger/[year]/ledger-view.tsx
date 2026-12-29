@@ -6,6 +6,7 @@ import Link from "next/link";
 import { getAddress, getSnapshot, resetAll } from "../../../lib/store";
 import { LEDGER_VERSION } from "../../../lib/ledger/engine";
 import { fmtUsdc, type TokenAmount } from "../../../lib/format";
+import { useT } from "../../../lib/i18n";
 import { SupportModal } from "../../support-modal";
 import { Modal } from "../../_components/modal";
 import { VersionWarning } from "../../_components/version-warning";
@@ -231,6 +232,7 @@ function Donut({
   let offset = 0;
   const box = size === "sm" ? "h-28 w-28" : "h-36 w-36";
   const valueText = size === "sm" ? "text-sm" : "text-base";
+  const t = useT();
   return (
     <div className="flex shrink-0 flex-col items-center gap-1.5">
       <div className={`relative ${box}`}>
@@ -260,7 +262,7 @@ function Donut({
       </div>
       <div className="flex flex-col items-center leading-tight">
         <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-          Total
+          {t("Total", "合计")}
         </div>
         <div className={`${valueText} font-semibold tabular-nums`}>{fmtUsdc(total)}</div>
       </div>
@@ -285,6 +287,7 @@ function StackedBars({
   selectedKey: string;
   onSelect: (key: string) => void;
 }) {
+  const t = useT();
   const [tip, setTip] = useState<{ x: number; y: number; i: number } | null>(null);
   const max = Math.max(...months.map((m) => m.fees + m.inc), 0);
   const top = niceMax(max);
@@ -302,17 +305,17 @@ function StackedBars({
     <div>
       <div className="overflow-x-auto">
         <svg viewBox={`0 0 ${width} ${height}`} className="block h-auto w-full min-w-[420px]">
-          {ticks.map((t) => {
-            const y = padT + plotH * (1 - t);
+          {ticks.map((tk) => {
+            const y = padT + plotH * (1 - tk);
             return (
-              <g key={t}>
+              <g key={tk}>
                 <line
                   x1={axisPad}
                   x2={width}
                   y1={y}
                   y2={y}
                   stroke="var(--accent-10)"
-                  strokeDasharray={t === 0 ? undefined : "3 4"}
+                  strokeDasharray={tk === 0 ? undefined : "3 4"}
                 />
                 <text
                   x={axisPad - 6}
@@ -321,7 +324,7 @@ function StackedBars({
                   textAnchor="end"
                   fill="var(--accent-50)"
                 >
-                  {fmtAxis(top * t)}
+                  {fmtAxis(top * tk)}
                 </text>
               </g>
             );
@@ -437,7 +440,7 @@ function StackedBars({
                         className="h-2 w-2 rounded-full"
                         style={{ backgroundColor: FEE_COLOR }}
                       />
-                      Fees
+                      {t("Fees", "手续费")}
                     </span>
                     <span className="tabular-nums text-foreground">
                       {fmtUsdc(m.fees)}
@@ -449,14 +452,14 @@ function StackedBars({
                         className="h-2 w-2 rounded-full"
                         style={{ backgroundColor: INC_LIGHT_COLOR }}
                       />
-                      Incentives
+                      {t("Incentives", "激励")}
                     </span>
                     <span className="tabular-nums text-foreground">
                       {fmtUsdc(m.inc)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-4 border-t border-accent-10 pt-1 font-semibold text-foreground">
-                    <span>Total</span>
+                    <span>{t("Total", "合计")}</span>
                     <span className="tabular-nums">{fmtUsdc(total)}</span>
                   </div>
                 </div>
@@ -478,6 +481,7 @@ function AprTrend({
   selectedKey: string;
   onSelect: (key: string) => void;
 }) {
+  const t = useT();
   const [tip, setTip] = useState<{ x: number; y: number; i: number } | null>(null);
   const values = months.map((m) => m.apr).filter((v): v is number => v != null && Number.isFinite(v));
   const max = Math.max(...values, 0);
@@ -512,17 +516,17 @@ function AprTrend({
     <div>
       <div className="overflow-x-auto">
         <svg viewBox={`0 0 ${width} ${height}`} className="block h-auto w-full min-w-[420px]">
-          {ticks.map((t) => {
-            const y = padT + plotH * (1 - t);
+          {ticks.map((tk) => {
+            const y = padT + plotH * (1 - tk);
             return (
-              <g key={t}>
+              <g key={tk}>
                 <line
                   x1={axisPad}
                   x2={width}
                   y1={y}
                   y2={y}
                   stroke="var(--accent-10)"
-                  strokeDasharray={t === 0 ? undefined : "3 4"}
+                  strokeDasharray={tk === 0 ? undefined : "3 4"}
                 />
                 <text
                   x={axisPad - 6}
@@ -531,7 +535,7 @@ function AprTrend({
                   textAnchor="end"
                   fill="var(--accent-50)"
                 >
-                  {fmtAprAxis(top * t)}
+                  {fmtAprAxis(top * tk)}
                 </text>
               </g>
             );
@@ -630,7 +634,7 @@ function AprTrend({
                       className="h-2 w-2 rounded-full"
                       style={{ backgroundColor: "var(--brand-40)" }}
                     />
-                    APR
+                    {t("APR", "年化收益率")}
                   </span>
                   <span className="tabular-nums text-foreground">
                     {fmtApr(m.apr)}
@@ -647,13 +651,16 @@ function AprTrend({
 
 function TokenComposition({
   totals,
-  title = "Token Composition",
-  emptyText = "No rewards this month",
+  title,
+  emptyText,
 }: {
   totals: TokenAmount[];
   title?: string;
   emptyText?: string;
 }) {
+  const t = useT();
+  title = title ?? t("Token Composition", "代币构成");
+  emptyText = emptyText ?? t("No rewards this month", "本月无奖励");
   const [modalOpen, setModalOpen] = useState(false);
   const [scrolling, setScrolling] = useState(false);
   const scrollTimer = useRef<number | null>(null);
@@ -671,7 +678,7 @@ function TokenComposition({
   };
 
   if (!totals.length) {
-    return <div className="py-6 text-center text-xs text-accent-50">No token data</div>;
+    return <div className="py-6 text-center text-xs text-accent-50">{t("No token data", "暂无代币数据")}</div>;
   }
 
   const sorted = [...totals].sort((a, b) => (b.usdc ?? 0) - (a.usdc ?? 0));
@@ -741,7 +748,7 @@ function TokenComposition({
               onClick={() => setModalOpen(true)}
               className="mt-3 w-full rounded-lg py-1.5 text-center text-[11px] text-accent-50 transition-colors hover:bg-accent-10 hover:text-foreground"
             >
-              Show {hiddenCount} more
+              {t(`Show ${hiddenCount} more`, `再显示 ${hiddenCount} 项`)}
             </button>
           )}
         </div>
@@ -769,6 +776,7 @@ function TokenComposition({
 }
 
 function PoolBars({ pools }: { pools: Pool[] }) {
+  const t = useT();
   const rows = pools
     .map((p, index) => ({
       key: poolKey(p, index),
@@ -783,7 +791,7 @@ function PoolBars({ pools }: { pools: Pool[] }) {
   const max = Math.max(...rows.map((r) => r.total), 0);
 
   if (!rows.length) {
-    return <div className="py-8 text-center text-xs text-accent-50">No pool data</div>;
+    return <div className="py-8 text-center text-xs text-accent-50">{t("No pool data", "暂无池子数据")}</div>;
   }
 
   return (
@@ -816,6 +824,7 @@ function PoolBars({ pools }: { pools: Pool[] }) {
 }
 
 function PoolTable({ pools }: { pools: Pool[] }) {
+  const t = useT();
   const [sortDir, setSortDir] = useState<"desc" | "asc">("desc");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
@@ -829,7 +838,7 @@ function PoolTable({ pools }: { pools: Pool[] }) {
   const grand = rows.reduce((s, r) => s + r.total, 0);
 
   if (!rows.length) {
-    return <div className="py-6 text-center text-xs text-accent-50">No pool data</div>;
+    return <div className="py-6 text-center text-xs text-accent-50">{t("No pool data", "暂无池子数据")}</div>;
   }
 
   const toggle = (key: string) => {
@@ -846,29 +855,31 @@ function PoolTable({ pools }: { pools: Pool[] }) {
       <table className="w-full text-left text-xs">
         <thead>
           <tr className="border-b border-accent-10 text-[10px] font-medium uppercase tracking-wide text-accent-50">
-            <th className="py-2 pr-3 font-medium">Pool</th>
-            <th className="py-2 pr-3 font-medium">Chain</th>
-            <th className="py-2 pr-3 font-medium">Fees</th>
-            <th className="py-2 pr-3 font-medium">Incentives</th>
+            <th className="py-2 pr-3 font-medium">{t("Pool", "池子")}</th>
+            <th className="py-2 pr-3 font-medium">{t("Chain", "链")}</th>
+            <th className="py-2 pr-3 font-medium">{t("Fees", "手续费")}</th>
+            <th className="py-2 pr-3 font-medium">{t("Incentives", "激励")}</th>
             <th className="py-2 pr-3 text-right font-medium">
               <button
                 type="button"
                 onClick={() => setSortDir((d) => (d === "desc" ? "asc" : "desc"))}
                 className="inline-flex items-center gap-1 font-medium uppercase tracking-wide transition-colors hover:text-foreground"
               >
-                Total
+                {t("Total", "合计")}
                 <span className="text-[9px]">{sortDir === "desc" ? "▼" : "▲"}</span>
               </button>
             </th>
-            <th className="py-2 text-right font-medium">Share</th>
+            <th className="py-2 text-right font-medium">{t("Share", "占比")}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map(({ key, pool, fees, inc, total }) => {
             const open = expanded.has(key);
+            const feeKind = t("Fee", "手续费");
+            const incentiveKind = t("Incentive", "激励");
             const tokens = [
-              ...pool.accruedFees.map((t) => ({ ...t, kind: "Fee" })),
-              ...pool.accruedIncentives.map((t) => ({ ...t, kind: "Incentive" })),
+              ...pool.accruedFees.map((t) => ({ ...t, kind: feeKind })),
+              ...pool.accruedIncentives.map((t) => ({ ...t, kind: incentiveKind })),
             ];
             return (
               <Fragment key={key}>
@@ -905,7 +916,7 @@ function PoolTable({ pools }: { pools: Pool[] }) {
                   <tr className="border-b border-accent-10 bg-accent-5/50">
                     <td colSpan={6} className="px-3 py-2">
                       {tokens.length === 0 ? (
-                        <div className="text-[10px] text-accent-50">No token data</div>
+                        <div className="text-[10px] text-accent-50">{t("No token data", "暂无代币数据")}</div>
                       ) : (
                         <div className="space-y-1">
                           {tokens.map((t, i) => (
@@ -948,21 +959,22 @@ function SummaryTable({
   month: MonthData;
   apr: number | null;
 }) {
+  const t = useT();
   const rows = [
-    { label: "Monthly Rewards", value: fmtUsdc(month.totalUsdc), muted: false },
-    { label: "APR", value: fmtApr(apr), muted: false },
+    { label: t("Monthly Rewards", "月度奖励"), value: fmtUsdc(month.totalUsdc), muted: false },
+    { label: t("APR", "年化收益率"), value: fmtApr(apr), muted: false },
     {
-      label: "Pools",
+      label: t("Pools", "池子"),
       value: String(month.poolCount ?? month.pools.length),
       muted: false,
     },
     {
-      label: "Idle Voting Power",
+      label: t("Idle Voting Power", "闲置投票权"),
       value: fmtPower6(month.idlePower),
       muted: month.coarse,
     },
     {
-      label: "Assigned Avg",
+      label: t("Assigned Avg", "平均已分配"),
       value: fmtPower6(month.assignedAvg),
       muted: month.coarse,
     },
@@ -972,8 +984,8 @@ function SummaryTable({
       <table className="w-full text-left text-xs">
         <thead>
           <tr className="border-b border-accent-10 text-[10px] font-medium uppercase tracking-wide text-accent-50">
-            <th className="py-2 pr-3 font-medium">Metric</th>
-            <th className="py-2 text-right font-medium">Value</th>
+            <th className="py-2 pr-3 font-medium">{t("Metric", "指标")}</th>
+            <th className="py-2 text-right font-medium">{t("Value", "数值")}</th>
           </tr>
         </thead>
         <tbody>
@@ -996,6 +1008,7 @@ function SummaryTable({
 }
 
 export function LedgerView({ year }: { year: string }) {
+  const t = useT();
   const [ledger, setLedger] = useState<Ledger | null>(null);
   const [address, setAddress] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -1173,14 +1186,14 @@ export function LedgerView({ year }: { year: string }) {
     if (rest.length > 0) {
       segs.push({
         key: "other",
-        label: `Other ${rest.length}`,
+        label: t(`Other ${rest.length}`, `其他 ${rest.length}`),
         amount: "",
         value: rest.reduce((s, t) => s + (t.usdc ?? 0), 0),
         color: OTHER_COLOR,
       });
     }
     return segs;
-  }, [yearPricedTokens]);
+  }, [yearPricedTokens, t]);
 
   const yearSummary = useMemo(() => {
     const fees = monthSeries.reduce((s, m) => s + m.fees, 0);
@@ -1209,7 +1222,10 @@ export function LedgerView({ year }: { year: string }) {
 
   async function handleResetLocalData() {
     const ok = window.confirm(
-      "Delete all local ledger data? You will need to sync again.",
+      t(
+        "Delete all local ledger data? You will need to sync again.",
+        "删除所有本地账本数据？之后需要重新同步。",
+      ),
     );
     if (!ok) return;
     await resetAll();
@@ -1231,7 +1247,7 @@ export function LedgerView({ year }: { year: string }) {
               </span>
             </Link>
             <span className="hidden text-xs text-accent-50 sm:inline">
-              sAERO Allocation Ledger · {ledger?.year ?? year}
+              {t("sAERO Allocation Ledger", "sAERO 分配账本")} · {ledger?.year ?? year}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -1247,14 +1263,14 @@ export function LedgerView({ year }: { year: string }) {
               href="/"
               className="rounded-full bg-accent-5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent-10"
             >
-              ← Years
+              {t("← Years", "← 年份")}
             </Link>
             <button
               type="button"
               onClick={() => setSupportOpen(true)}
               className="rounded-full bg-accent-5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent-10"
             >
-              ♥ Support
+              {t("♥ Support", "♥ 支持")}
             </button>
           </div>
         </div>
@@ -1263,7 +1279,7 @@ export function LedgerView({ year }: { year: string }) {
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6">
         {error && (
           <div className="rounded-xl bg-red-50/10 px-4 py-3 text-sm text-red-50">
-            Failed to load: {error}
+            {t("Failed to load: ", "加载失败：")}{error}
           </div>
         )}
         {!loaded && (
@@ -1275,13 +1291,16 @@ export function LedgerView({ year }: { year: string }) {
         {loaded && !error && !ledger && !versionMismatch && (
           <div className="rounded-2xl border border-dashed border-accent-20 py-16 text-center">
             <p className="text-sm text-accent-50">
-              No snapshot found for {year}. Sync this year on the home page first.
+              {t(
+                `No snapshot found for ${year}. Sync this year on the home page first.`,
+                `未找到 ${year} 年的快照。请先在首页同步该年份。`,
+              )}
             </p>
             <Link
               href="/"
               className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-40 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-50"
             >
-              Back to home
+              {t("Back to home", "返回首页")}
               <ArrowIcon className="h-4 w-4" />
             </Link>
           </div>
@@ -1293,13 +1312,13 @@ export function LedgerView({ year }: { year: string }) {
               <div className="rounded-2xl bg-accent-5 p-5">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-accent-50">
                   <span className="h-1.5 w-1.5 rounded-full bg-green-50" />
-                  <span>Data as of {fmtDate(ledger.generatedAt)}</span>
+                  <span>{t(`Data as of ${fmtDate(ledger.generatedAt)}`, `数据截至 ${fmtDate(ledger.generatedAt)}`)}</span>
                   <span className="text-accent-40">
                     · {ledger.nfts.length} NFT{ledger.nfts.length === 1 ? "" : "s"}
                   </span>
                 </div>
                 <div className="mt-3 text-[11px] font-medium uppercase tracking-wide text-accent-50">
-                  {ledger.year} Yearly Rewards
+                  {t(`${ledger.year} Yearly Rewards`, `${ledger.year} 年度奖励`)}
                 </div>
                 <div className="mt-1 text-4xl font-semibold tracking-tight tabular-nums text-brand-40 sm:text-5xl">
                   {fmtUsdc(ledger.yearAccruedUsdc)}
@@ -1307,7 +1326,7 @@ export function LedgerView({ year }: { year: string }) {
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div>
                     <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                      Fees
+                      {t("Fees", "手续费")}
                     </div>
                     <div className="text-base font-semibold tabular-nums">
                       {fmtUsdc(yearSummary.fees)}
@@ -1315,7 +1334,7 @@ export function LedgerView({ year }: { year: string }) {
                   </div>
                   <div>
                     <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                      Incentives
+                      {t("Incentives", "激励")}
                     </div>
                     <div className="text-base font-semibold tabular-nums">
                       {fmtUsdc(yearSummary.inc)}
@@ -1323,7 +1342,7 @@ export function LedgerView({ year }: { year: string }) {
                   </div>
                   <div>
                     <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                      Active Months
+                      {t("Active Months", "活跃月份")}
                     </div>
                     <div className="text-base font-semibold tabular-nums">
                       {yearSummary.activeMonths}
@@ -1331,7 +1350,7 @@ export function LedgerView({ year }: { year: string }) {
                   </div>
                   <div>
                     <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                      Avg / Month
+                      {t("Avg / Month", "月均")}
                     </div>
                     <div className="text-base font-semibold tabular-nums">
                       {fmtUsdc(yearSummary.avgPerMonth)}
@@ -1340,7 +1359,7 @@ export function LedgerView({ year }: { year: string }) {
                 </div>
                 <div className="mt-4 grid gap-2 border-t border-accent-10 pt-3 text-[11px] sm:grid-cols-3">
                   <div className="flex items-center justify-between gap-2 sm:block">
-                    <span className="text-accent-50">Best Month</span>
+                    <span className="text-accent-50">{t("Best Month", "最佳月份")}</span>
                     <div className="font-semibold tabular-nums">
                       {yearSummary.bestMonth
                         ? `${yearSummary.bestMonth.label} · ${fmtUsdc(
@@ -1350,7 +1369,7 @@ export function LedgerView({ year }: { year: string }) {
                     </div>
                   </div>
                   <div className="flex items-center justify-between gap-2 sm:block">
-                    <span className="text-accent-50">Top Chain</span>
+                    <span className="text-accent-50">{t("Top Chain", "首位链")}</span>
                     <div className="font-semibold tabular-nums">
                       {yearSummary.topChain
                         ? `${yearSummary.topChain.chain.toUpperCase()} · ${fmtUsdc(
@@ -1360,7 +1379,7 @@ export function LedgerView({ year }: { year: string }) {
                     </div>
                   </div>
                   <div className="flex items-center justify-between gap-2 sm:block">
-                    <span className="text-accent-50">Top Token</span>
+                    <span className="text-accent-50">{t("Top Token", "首位代币")}</span>
                     <div className="font-semibold tabular-nums">
                       {yearSummary.topToken
                         ? `${yearSummary.topToken.symbol} · ${fmtUsdc(
@@ -1372,8 +1391,8 @@ export function LedgerView({ year }: { year: string }) {
                 </div>
                 <div className="mt-4 border-t border-accent-10 pt-3">
                   <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-xs font-semibold">Top tokens received this year</h3>
-                    <span className="text-[10px] text-accent-50">Sorted by rewards</span>
+                    <h3 className="text-xs font-semibold">{t("Top tokens received this year", "本年收到的主要代币")}</h3>
+                    <span className="text-[10px] text-accent-50">{t("Sorted by rewards", "按奖励排序")}</span>
                   </div>
                   <div className="mt-3 flex items-center gap-4">
                     <Donut segments={yearTokenSegments} size="sm" />
@@ -1422,21 +1441,21 @@ export function LedgerView({ year }: { year: string }) {
               <div className="flex flex-col gap-4">
                 <div className="flex-1 rounded-2xl bg-accent-5 p-5">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-semibold">Monthly Reward Trend</h2>
+                    <h2 className="text-sm font-semibold">{t("Monthly Reward Trend", "月度奖励趋势")}</h2>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-accent-50">
                       <span className="inline-flex items-center gap-1">
                         <span
                           className="h-2 w-2 rounded-full"
                           style={{ backgroundColor: FEE_COLOR }}
                         />
-                        Fees
+                        {t("Fees", "手续费")}
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <span
                           className="h-2 w-2 rounded-full"
                           style={{ backgroundColor: INC_LIGHT_COLOR }}
                         />
-                        Incentives
+                        {t("Incentives", "激励")}
                       </span>
                     </div>
                   </div>
@@ -1451,9 +1470,9 @@ export function LedgerView({ year }: { year: string }) {
 
                 <div className="flex-1 rounded-2xl bg-accent-5 p-5">
                   <div className="flex items-center justify-between gap-3">
-                    <h2 className="text-sm font-semibold">Monthly APR Trend</h2>
+                    <h2 className="text-sm font-semibold">{t("Monthly APR Trend", "月度 APR 趋势")}</h2>
                     <span className="text-[10px] text-accent-50">
-                      {ledger.yearApr != null ? `Year ${fmtApr(ledger.yearApr)}` : "APR"}
+                      {ledger.yearApr != null ? t(`Year ${fmtApr(ledger.yearApr)}`, `全年 ${fmtApr(ledger.yearApr)}`) : t("APR", "年化收益率")}
                     </span>
                   </div>
                   <div className="mt-3">
@@ -1472,16 +1491,19 @@ export function LedgerView({ year }: { year: string }) {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-xl font-semibold tracking-tight">
-                      {activeMonthLabel} Allocation Details
+                      {t(`${activeMonthLabel} Allocation Details`, `${activeMonthLabel} 分配详情`)}
                     </h2>
                     <div className="mt-0.5 flex items-center gap-2 text-xs text-accent-50">
-                      <span>{monthKey} · Click a month bar to switch</span>
+                      <span>{monthKey} · {t("Click a month bar to switch", "点击月份柱状图切换")}</span>
                       {selected?.month.coarse && (
                         <span
-                          title="Fewer than 3 global checkpoints in this month; weight attribution is imprecise"
+                          title={t(
+                            "Fewer than 3 global checkpoints in this month; weight attribution is imprecise",
+                            "本月全局检查点少于 3 个；权重归属不够精确",
+                          )}
                           className="rounded bg-accent-10 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-accent-50"
                         >
-                          Low precision
+                          {t("Low precision", "精度较低")}
                         </span>
                       )}
                     </div>
@@ -1490,7 +1512,7 @@ export function LedgerView({ year }: { year: string }) {
 
                 {monthNfts.length === 0 ? (
                   <div className="mt-4 rounded-2xl border border-dashed border-accent-20 py-16 text-center text-sm text-accent-50">
-                    {monthKey} No data
+                    {t(`${monthKey} No data`, `${monthKey} 无数据`)}
                   </div>
                 ) : (
                   <>
@@ -1510,14 +1532,14 @@ export function LedgerView({ year }: { year: string }) {
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-base font-semibold">
-                              #{selected.nft.tokenId} Allocation Details
+                              {t(`#${selected.nft.tokenId} Allocation Details`, `#${selected.nft.tokenId} 分配详情`)}
                             </h3>
-                            {selected.nft.held === true && <Badge tone="muted">Held</Badge>}
+                            {selected.nft.held === true && <Badge tone="muted">{t("Held", "持有中")}</Badge>}
                           </div>
                         </div>
 
                         <div className="mt-5">
-                          <h4 className="text-xs font-semibold">Summary</h4>
+                          <h4 className="text-xs font-semibold">{t("Summary", "汇总")}</h4>
                           <div className="mt-2">
                             <SummaryTable
                               month={selected.month}
@@ -1528,8 +1550,8 @@ export function LedgerView({ year }: { year: string }) {
 
                         <div className="mt-5">
                           <div className="flex items-center justify-between">
-                            <h4 className="text-xs font-semibold">Pool Reward Ranking</h4>
-                            <span className="text-[10px] text-accent-50">Sorted by rewards</span>
+                            <h4 className="text-xs font-semibold">{t("Pool Reward Ranking", "池子奖励排名")}</h4>
+                            <span className="text-[10px] text-accent-50">{t("Sorted by rewards", "按奖励排序")}</span>
                           </div>
                           <div className="mt-3">
                             <PoolBars pools={selected.month.pools} />
@@ -1537,7 +1559,7 @@ export function LedgerView({ year }: { year: string }) {
                         </div>
 
                         <div className="mt-5">
-                          <h4 className="text-xs font-semibold">Pools</h4>
+                          <h4 className="text-xs font-semibold">{t("Pools", "池子")}</h4>
                           <div className="mt-2">
                             <PoolTable pools={selected.month.pools} />
                           </div>
@@ -1545,7 +1567,7 @@ export function LedgerView({ year }: { year: string }) {
 
                         <div className="mt-5">
                           <div className="flex items-center justify-between gap-3">
-                            <h4 className="text-xs font-semibold">Token Composition</h4>
+                            <h4 className="text-xs font-semibold">{t("Token Composition", "代币构成")}</h4>
                             {(() => {
                               const unpriced = selected.month.totals.filter(
                                 (t) => t.usdc == null,
@@ -1566,7 +1588,7 @@ export function LedgerView({ year }: { year: string }) {
                                   </span>
                                   {unpriced > 0 && (
                                     <span className="rounded-full bg-amber-50/15 px-2 py-0.5 text-[10px] font-medium text-amber-50">
-                                      {unpriced} unpriced
+                                      {t(`${unpriced} unpriced`, `${unpriced} 未定价`)}
                                     </span>
                                   )}
                                 </div>
@@ -1586,7 +1608,7 @@ export function LedgerView({ year }: { year: string }) {
               <aside className="min-w-0">
                 <div className="sticky top-20 rounded-2xl bg-accent-5 p-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-semibold">Months</h2>
+                    <h2 className="text-sm font-semibold">{t("Months", "月份")}</h2>
                     <span className="text-[10px] text-accent-50">{ledger.year}</span>
                   </div>
                   <nav className="mt-3 grid grid-cols-2 gap-1.5">
@@ -1640,7 +1662,7 @@ export function LedgerView({ year }: { year: string }) {
 
       <Modal
         open={otherOpen}
-        title="Other tokens"
+        title={t("Other tokens", "其他代币")}
         onClose={() => setOtherOpen(false)}
       >
         <div className="max-h-[60vh] space-y-2.5 overflow-y-auto overscroll-contain pr-1">

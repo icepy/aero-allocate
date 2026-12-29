@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { encodeQr } from "../lib/qr";
+import { useT } from "../lib/i18n";
 
 const DONATE_ADDRESS = "0x3615B0154e13C8Abe1e458E84A79Af890B434036";
 const USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
@@ -81,6 +82,7 @@ export function SupportModal({
   open: boolean;
   onClose: () => void;
 }) {
+  const t = useT();
   const [amount, setAmount] = useState("1");
   const [copied, setCopied] = useState(false);
   const [sending, setSending] = useState(false);
@@ -116,7 +118,12 @@ export function SupportModal({
     if (!valid || units === null || sending) return;
     const provider = getProvider();
     if (!provider) {
-      setError("No browser wallet detected. Send to the address below or scan the QR code.");
+      setError(
+        t(
+          "No browser wallet detected. Send to the address below or scan the QR code.",
+          "未检测到浏览器钱包。请向下方地址转账，或扫描二维码。",
+        ),
+      );
       return;
     }
     setSending(true);
@@ -126,7 +133,7 @@ export function SupportModal({
         method: "eth_requestAccounts",
       })) as string[] | undefined;
       const from = accounts?.[0];
-      if (!from) throw new Error("No wallet account found");
+      if (!from) throw new Error(t("No wallet account found", "未找到钱包账户"));
       const chainId = (await provider.request({
         method: "eth_chainId",
       })) as string;
@@ -151,9 +158,9 @@ export function SupportModal({
     } catch (err) {
       const e = err as { code?: number; message?: string };
       if (e?.code === 4001) {
-        setError("Transaction cancelled.");
+        setError(t("Transaction cancelled.", "交易已取消。"));
       } else {
-        setError(e?.message ?? "Failed to send. Please try again.");
+        setError(e?.message ?? t("Failed to send. Please try again.", "发送失败，请重试。"));
       }
     } finally {
       setSending(false);
@@ -176,7 +183,7 @@ export function SupportModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Support Aero Allocate"
+      aria-label={t("Support Aero Allocate", "支持 Aero Allocate")}
     >
       <div
         className="w-full max-w-md rounded-2xl border border-accent-10 bg-background p-5 shadow-2xl sm:p-6"
@@ -185,16 +192,19 @@ export function SupportModal({
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-base font-semibold tracking-tight">
-              Support Aero Allocate
+              {t("Support Aero Allocate", "支持 Aero Allocate")}
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-accent-50">
-              All tools here are free. If they helped you, you can buy me a coffee on Base — sent directly to my wallet.
+              {t(
+                "All tools here are free. If they helped you, you can buy me a coffee on Base — sent directly to my wallet.",
+                "这里的工具全部免费。如果对你有帮助，可以在 Base 上请我喝杰咖啡——直接发送到我的钱包。",
+              )}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close", "关闭")}
             className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none text-accent-50 transition-colors hover:bg-accent-10 hover:text-foreground"
           >
             ×
@@ -241,11 +251,14 @@ export function SupportModal({
             disabled={!valid || sending}
             className="inline-flex h-[42px] items-center justify-center rounded-xl bg-brand-40 px-5 text-sm font-medium text-white transition-colors hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {sending ? "Sending…" : "Send"}
+            {sending ? t("Sending…", "发送中…") : t("Send", "发送")}
           </button>
         </div>
         <p className="mt-2 text-[11px] leading-relaxed text-accent-50">
-          Your wallet will open to confirm. Gas costs less than a cent.
+          {t(
+            "Your wallet will open to confirm. Gas costs less than a cent.",
+            "将打开你的钱包确认。Gas 费不到一美分。",
+          )}
         </p>
 
         {error && (
@@ -256,7 +269,7 @@ export function SupportModal({
 
         <div className="mt-5 border-t border-accent-10 pt-4">
           <p className="text-[11px] text-accent-50">
-            Or send from any wallet on Base:
+            {t("Or send from any wallet on Base:", "或用任意 Base 钱包转账：")}
           </p>
           <div className="mt-2 flex items-center gap-2">
             <span className="min-w-0 flex-1 truncate rounded-xl border border-accent-20 bg-accent-5 px-3 py-2 font-mono text-[11px] text-foreground">
@@ -267,12 +280,12 @@ export function SupportModal({
               onClick={() => void handleCopy()}
               className="shrink-0 rounded-xl border border-accent-20 px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-accent-30"
             >
-              {copied ? "Copied" : "Copy"}
+              {copied ? t("Copied", "已复制") : t("Copy", "复制")}
             </button>
           </div>
           <div className="mt-4 flex flex-col items-center">
             <QrCode value={DONATE_ADDRESS} className="h-40 w-40 rounded-xl" />
-            <p className="mt-2 text-[11px] text-accent-50">Scan with a mobile wallet</p>
+            <p className="mt-2 text-[11px] text-accent-50">{t("Scan with a mobile wallet", "用手机钱包扫码")}</p>
           </div>
         </div>
       </div>

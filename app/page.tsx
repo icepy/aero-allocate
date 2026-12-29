@@ -31,6 +31,7 @@ import { Modal } from "./_components/modal";
 import { VersionWarning } from "./_components/version-warning";
 import { SupportModal } from "./support-modal";
 import { fmtUsdc } from "../lib/format";
+import { useT } from "../lib/i18n";
 
 const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
 const MIN_YEAR = 2026;
@@ -178,6 +179,7 @@ function ChevronIcon({ className = "" }: { className?: string }) {
 }
 
 function StatusBadge({ status }: { status: string }) {
+  const t = useT();
   const cls =
     status === "ready"
       ? "bg-green-50/10 text-green-50"
@@ -188,12 +190,12 @@ function StatusBadge({ status }: { status: string }) {
           : "bg-red-50/10 text-red-50";
   const label =
     status === "ready"
-      ? "Synced"
+      ? t("Synced", "已同步")
       : status === "syncing"
-        ? "Syncing"
+        ? t("Syncing", "同步中")
         : status === "stale"
-          ? "Interrupted"
-          : "Failed";
+          ? t("Interrupted", "已中断")
+          : t("Failed", "失败");
   return (
     <span
       className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${cls}`}
@@ -204,6 +206,7 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default function Page() {
+  const t = useT();
   const router = useRouter();
   const abortRef = useRef<AbortController | null>(null);
   const syncingRef = useRef(false);
@@ -368,7 +371,7 @@ export default function Page() {
 
       const base = await openBaseChain(currentKey, { signal });
       const discovery = await discoverOwned(base, currentAddress, signal);
-      if (!discovery.ids.length) throw new Error("no sAERO for this address");
+      if (!discovery.ids.length) throw new Error(t("no sAERO for this address", "该地址没有 sAERO"));
       console.log('discovered ids', discovery.ids);
 
       const reports: NftOut[][] = [];
@@ -421,7 +424,7 @@ export default function Page() {
       } catch {
         // ignore persistence failure while reporting the sync error
       }
-      setSyncNotice("Sync interrupted. Record cleared — you can retry.");
+      setSyncNotice(t("Sync interrupted. Record cleared — you can retry.", "同步已中断。记录已清除，可重试。"));
     } finally {
       window.removeEventListener("pagehide", onPageHide);
       abortRef.current = null;
@@ -442,7 +445,7 @@ export default function Page() {
 
   async function handleResetLocalData() {
     const ok = window.confirm(
-      "Delete all local ledger data? You will need to sync again.",
+      t("Delete all local ledger data? You will need to sync again.", "删除所有本地账本数据？之后需要重新同步。"),
     );
     if (!ok) return;
     await resetAll();
@@ -451,7 +454,7 @@ export default function Page() {
   }
 
   async function handleRemoveYear(target: number) {
-    const ok = window.confirm(`Delete the ${target} ledger?`);
+    const ok = window.confirm(t(`Delete the ${target} ledger?`, `删除 ${target} 年账本？`));
     if (!ok) return;
     await removeYear(target);
     setYearRecords(await listYears());
@@ -492,7 +495,7 @@ export default function Page() {
               </span>
             </Link>
             <span className="hidden text-xs text-accent-50 sm:inline">
-              sAERO Allocation Ledger
+              {t("sAERO Allocation Ledger", "sAERO 分配账本")}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -501,7 +504,7 @@ export default function Page() {
               onClick={() => setSupportOpen(true)}
               className="rounded-full bg-accent-5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent-10"
             >
-              ♥ Support
+              {t("♥ Support", "♥ 支持")}
             </button>
           </div>
         </div>
@@ -512,59 +515,58 @@ export default function Page() {
           <div className="rounded-2xl bg-accent-5 p-5 sm:p-6">
             <div className="flex items-center gap-2 text-xs text-accent-50">
               <span className="h-1.5 w-1.5 rounded-full bg-green-50" />
-              On-chain data · Local compute · No wallet
+              {t("On-chain data · Local compute · No wallet", "链上数据 · 本地计算 · 无需钱包")}
             </div>
             <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-              See where your sAERO
+              {t("See where your sAERO", "查看你的 sAERO")}
               <br className="hidden sm:block" />
-              votes went
+              {t("votes went", "投票去向")}
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-accent-50">
-              Reconstruct your yearly sAERO allocation ledger from on-chain data.
+              {t("Reconstruct your yearly sAERO allocation ledger from on-chain data.", "根据链上数据重建你的 sAERO 年度分配账本。")}
             </p>
             <div className="mt-6 grid grid-cols-3 gap-3 border-t border-accent-10 pt-4">
               <div>
                 <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                  Source
+                  {t("Source", "来源")}
                 </div>
-                <div className="mt-0.5 text-sm font-semibold">On-chain</div>
+                <div className="mt-0.5 text-sm font-semibold">{t("On-chain", "链上")}</div>
               </div>
               <div>
                 <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                  Basis
+                  {t("Basis", "依据")}
                 </div>
-                <div className="mt-0.5 text-sm font-semibold">Accumulator month</div>
+                <div className="mt-0.5 text-sm font-semibold">{t("Accumulator month", "累积月份")}</div>
               </div>
               <div>
                 <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                  Privacy
+                  {t("Privacy", "隐私")}
                 </div>
-                <div className="mt-0.5 text-sm font-semibold">Local browser</div>
+                <div className="mt-0.5 text-sm font-semibold">{t("Local browser", "本地浏览器")}</div>
               </div>
             </div>
           </div>
 
           <div className="rounded-2xl bg-accent-5 p-5">
-            <h2 className="text-sm font-semibold">What you&apos;ll see</h2>
+            <h2 className="text-sm font-semibold">{t("What you'll see", "你将看到")}</h2>
             <ul className="mt-3 space-y-3 text-xs leading-relaxed text-accent-50">
               <li className="flex gap-2">
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-40" />
-                Pools and vote weights by month
+                {t("Pools and vote weights by month", "按月份显示的池子与投票权重")}
               </li>
               <li className="flex gap-2">
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-40" />
-                Rewards earned, in tokens and USD
+                {t("Rewards earned, in tokens and USD", "所得奖励（代币与美元）")}
               </li>
               <li className="flex gap-2">
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-40" />
-                Idle voting power
+                {t("Idle voting power", "闲置投票权")}
               </li>
             </ul>
             <div className="mt-4 border-t border-accent-10 pt-3">
-              <h3 className="text-xs font-semibold">How to read the numbers</h3>
+              <h3 className="text-xs font-semibold">{t("How to read the numbers", "如何解读这些数字")}</h3>
               <p className="mt-1.5 text-[11px] leading-relaxed text-accent-50">
-                Rewards are attributed to the accumulator month. USD values use current
-                prices. Idle voting power is time-weighted.
+                {t("Rewards are attributed to the accumulator month. USD values use current prices. Idle voting power is time-weighted.", "奖励归属于累积月份。美元价值使用当前价格。闲置投票权按时间加权。")}
               </p>
             </div>
           </div>
@@ -578,12 +580,12 @@ export default function Page() {
                   htmlFor="alchemy-key"
                   className="text-sm font-semibold"
                 >
-                  Alchemy API key
+                  {t("Alchemy API key", "Alchemy API 密钥")}
                 </label>
                 {key ? (
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent-20 bg-background px-3.5 py-2.5">
                     <span className="font-mono text-sm">
-                      key …{keyTail(key)}
+                      {t("key ", "密钥 ")}…{keyTail(key)}
                     </span>
                     <div className="flex items-center gap-3 text-xs">
                       <button
@@ -591,7 +593,7 @@ export default function Page() {
                         onClick={handleOpenKeyModal}
                         className="text-brand-40 underline-offset-2 transition-colors hover:underline"
                       >
-                        Change
+                        {t("Change", "更改")}
                       </button>
                     </div>
                   </div>
@@ -605,7 +607,7 @@ export default function Page() {
                       onKeyDown={(e) => {
                         if (e.key === "Enter") void handleSaveKey();
                       }}
-                      placeholder="Paste your Alchemy API key"
+                      placeholder={t("Paste your Alchemy API key", "粘贴你的 Alchemy API 密钥")}
                       spellCheck={false}
                       autoComplete="off"
                       className="flex-1 rounded-xl border border-accent-20 bg-background px-3.5 py-2.5 font-mono text-sm outline-none transition-colors placeholder:text-accent-40 focus:border-brand-40"
@@ -616,7 +618,7 @@ export default function Page() {
                       disabled={!keyDraft.trim()}
                       className="inline-flex h-[42px] items-center justify-center rounded-xl bg-brand-40 px-5 text-sm font-medium text-white transition-colors hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      Save
+                      {t("Save", "保存")}
                     </button>
                   </div>
                 )}
@@ -624,18 +626,18 @@ export default function Page() {
                   <p className="mt-1.5 text-xs text-red-50">{keyError}</p>
                 )}
                 <p className="mt-2 text-[11px] leading-relaxed text-accent-50">
-                  Reads on-chain data. Stored only in this browser.
+                  {t("Reads on-chain data. Stored only in this browser.", "读取链上数据。仅保存在此浏览器中。")}
                   {!key && (
                     <>
                       {" "}
-                      No key?{" "}
+                      {t("No key?", "没有密钥？")}{" "}
                       <a
                         href="https://www.alchemy.com"
                         target="_blank"
                         rel="noreferrer"
                         className="text-brand-40 underline-offset-2 hover:underline"
                       >
-                        Sign up at alchemy.com
+                        {t("Sign up at alchemy.com", "在 alchemy.com 注册")}
                       </a>
                     </>
                   )}
@@ -654,7 +656,7 @@ export default function Page() {
                       htmlFor="wallet-address"
                       className="text-sm font-semibold"
                     >
-                      Address
+                      {t("Address", "地址")}
                     </label>
                     <div className="mt-2">
                       {address ? (
@@ -668,7 +670,7 @@ export default function Page() {
                             disabled={!key}
                             className="text-xs text-brand-40 underline-offset-2 transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-60"
                           >
-                            Change address
+                            {t("Change address", "更改地址")}
                           </button>
                         </div>
                       ) : (
@@ -681,7 +683,7 @@ export default function Page() {
                               void handleInitialSync();
                             }
                           }}
-                          placeholder="0x wallet address"
+                          placeholder={t("0x wallet address", "0x 钱包地址")}
                           spellCheck={false}
                           autoComplete="off"
                           disabled={!key}
@@ -696,7 +698,7 @@ export default function Page() {
                         htmlFor="sync-year"
                         className="text-sm font-semibold"
                       >
-                        Year
+                        {t("Year", "年份")}
                       </label>
                       <div className="relative mt-2">
                         <select
@@ -729,7 +731,7 @@ export default function Page() {
                       }
                       className="inline-flex h-[42px] items-center justify-center gap-1.5 rounded-xl bg-brand-40 px-5 text-sm font-medium text-white transition-colors hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {syncing ? "Syncing…" : "Sync"}
+                      {syncing ? t("Syncing…", "同步中…") : t("Sync", "同步")}
                       {!syncing && <ArrowIcon className="h-4 w-4" />}
                     </button>
                     {syncing && (
@@ -738,7 +740,7 @@ export default function Page() {
                         onClick={handleCancelSync}
                         className="inline-flex h-[42px] items-center justify-center rounded-xl border border-accent-20 px-4 text-sm font-medium transition-colors hover:bg-accent-10"
                       >
-                        Cancel
+                        {t("Cancel", "取消")}
                       </button>
                     )}
                   </div>
@@ -747,7 +749,7 @@ export default function Page() {
                 {syncing && (
                   <div className="mt-2 h-[70px] overflow-hidden rounded-lg bg-slate-50 px-3 py-2 font-mono text-[11px] leading-[18px] text-slate-500">
                     {lines.length === 0
-                      ? <div>waiting…</div>
+                      ? <div>{t("waiting…", "等待中…")}</div>
                       : lines.map((l, i) => <div key={`${i}-${l}`} className="truncate">{l}</div>)}
                   </div>
                 )}
@@ -772,23 +774,23 @@ export default function Page() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-xl font-semibold tracking-tight">
-                Synced years
+                {t("Synced years", "已同步年份")}
               </h2>
               <p className="mt-1 text-xs text-accent-50">
-                Open a card to view the full ledger
+                {t("Open a card to view the full ledger", "打开卡片查看完整账本")}
               </p>
             </div>
             {yearRecords.length > 0 && (
               <span className="text-[10px] text-accent-50">
                 {yearRecords.length}{" "}
-                {yearRecords.length === 1 ? "record" : "records"}
+                {yearRecords.length === 1 ? t("record", "条记录") : t("records", "条记录")}
               </span>
             )}
           </div>
 
           {yearRecords.length === 0 ? (
             <div className="mt-4 rounded-2xl border border-dashed border-accent-20 py-12 text-center text-sm text-accent-50">
-              No sync records yet. Sync a year above to get started.
+              {t("No sync records yet. Sync a year above to get started.", "暂无同步记录。请在上方同步一个年份开始。")}
             </div>
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -806,26 +808,26 @@ export default function Page() {
                     <StatusBadge status={entry.status} />
                   </div>
                   <div className="mt-3 text-[11px] font-medium uppercase tracking-wide text-accent-50">
-                    Yearly Rewards
+                    {t("Yearly Rewards", "年度奖励")}
                   </div>
                   <div className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-brand-40">
                     {fmtUsdc(entry.totalUsdc)}
                   </div>
                   <div className="mt-4 grid grid-cols-2 gap-3 border-t border-accent-10 pt-3 text-[11px]">
                     <div>
-                      <div className="text-accent-50">Address</div>
+                      <div className="text-accent-50">{t("Address", "地址")}</div>
                       <div className="mt-0.5 font-mono">
                         {address ? shortAddress(address) : "—"}
                       </div>
                     </div>
                     <div>
-                      <div className="text-accent-50">Status</div>
+                      <div className="text-accent-50">{t("Status", "状态")}</div>
                       <div className="mt-0.5 font-semibold">{entry.status || "—"}</div>
                     </div>
                   </div>
                   <div className="mt-3 text-[10px] text-accent-50">
                     {entry.generatedAt
-                      ? `Synced ${fmtDate(entry.generatedAt)}`
+                      ? t(`Synced ${fmtDate(entry.generatedAt)}`, `同步于 ${fmtDate(entry.generatedAt)}`)
                       : "—"}
                   </div>
                   <div className="mt-4 flex items-center justify-between gap-2 border-t border-accent-10 pt-3">
@@ -834,12 +836,12 @@ export default function Page() {
                         href={`/ledger/${entry.year}`}
                         className="inline-flex items-center gap-1 text-xs font-medium text-brand-40 underline-offset-2 transition-colors hover:underline"
                       >
-                        View details
+                        {t("View details", "查看详情")}
                         <ArrowIcon className="h-3.5 w-3.5" />
                       </Link>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 cursor-default">
-                        View details
+                        {t("View details", "查看详情")}
                       </span>
                     )}
                     <div className="flex items-center gap-3">
@@ -850,7 +852,7 @@ export default function Page() {
                           disabled={syncing}
                           className="text-xs font-medium text-brand-40 underline-offset-2 transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          Retry
+                          {t("Retry", "重试")}
                         </button>
                       )}
                       {(entry.status === "ready" || entry.status === "stale") && (
@@ -859,7 +861,7 @@ export default function Page() {
                           onClick={() => void handleRemoveYear(entry.year)}
                           className="text-xs text-accent-50 underline-offset-2 transition-colors hover:text-red-50 hover:underline"
                         >
-                          Delete
+                          {t("Delete", "删除")}
                         </button>
                       )}
                     </div>
@@ -873,7 +875,7 @@ export default function Page() {
         <footer className="mt-10 border-t border-accent-10 pt-5 text-[11px] text-accent-50">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>
-              Aero Allocate · Data read on-chain from{" "}
+              {t("Aero Allocate · Data read on-chain from", "Aero Allocate · 数据读取自链上")}{" "}
               <a
                 href="https://aero.xyz/"
                 target="_blank"
@@ -882,7 +884,7 @@ export default function Page() {
               >
                 Aero
               </a>
-              &apos;s contracts. Open source —{" "}
+              {t("'s contracts. Open source —", "的合约。开源 —")}{" "}
               <a
                 href="https://github.com/icepy/aero-allocate"
                 target="_blank"
@@ -893,14 +895,14 @@ export default function Page() {
               </a>
               .
             </span>
-            <span>Built from public on-chain data · Unofficial tool</span>
+            <span>{t("Built from public on-chain data · Unofficial tool", "基于公开链上数据构建 · 非官方工具")}</span>
           </div>
         </footer>
       </main>
 
       <Modal
         open={keyModalOpen}
-        title="Replace API key"
+        title={t("Replace API key", "更换 API 密钥")}
         onClose={() => setKeyModalOpen(false)}
       >
         <div className="flex flex-col gap-2.5 sm:flex-row">
@@ -911,7 +913,7 @@ export default function Page() {
             onKeyDown={(e) => {
               if (e.key === "Enter") void handleSaveKey();
             }}
-            placeholder="Paste your Alchemy API key"
+            placeholder={t("Paste your Alchemy API key", "粘贴你的 Alchemy API 密钥")}
             spellCheck={false}
             autoComplete="off"
             className="flex-1 rounded-xl border border-accent-20 bg-background px-3.5 py-2.5 font-mono text-sm outline-none transition-colors placeholder:text-accent-40 focus:border-brand-40"
@@ -922,7 +924,7 @@ export default function Page() {
             disabled={!keyDraft.trim()}
             className="inline-flex h-[42px] items-center justify-center rounded-xl bg-brand-40 px-5 text-sm font-medium text-white transition-colors hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Confirm
+            {t("Confirm", "确认")}
           </button>
         </div>
         {keyError && (
@@ -932,7 +934,7 @@ export default function Page() {
 
       <Modal
         open={addressModalOpen}
-        title="Change address"
+        title={t("Change address", "更改地址")}
         onClose={() => setAddressModalOpen(false)}
       >
         <div className="flex flex-col gap-2.5 sm:flex-row">
@@ -945,7 +947,7 @@ export default function Page() {
                 void handleConfirmAddress();
               }
             }}
-            placeholder="0x wallet address"
+            placeholder={t("0x wallet address", "0x 钱包地址")}
             spellCheck={false}
             autoComplete="off"
             className="flex-1 rounded-xl border border-accent-20 bg-background px-3.5 py-2.5 font-mono text-sm outline-none transition-colors placeholder:text-accent-40 focus:border-brand-40"
@@ -956,11 +958,11 @@ export default function Page() {
             disabled={!validAddress}
             className="inline-flex h-[42px] items-center justify-center rounded-xl bg-brand-40 px-5 text-sm font-medium text-white transition-colors hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Confirm
+            {t("Confirm", "确认")}
           </button>
         </div>
         <p className="mt-2.5 text-xs leading-relaxed text-accent-50">
-          Changing the address deletes all synced data for the current address.
+          {t("Changing the address deletes all synced data for the current address.", "更改地址会删除当前地址的所有已同步数据。")}
         </p>
       </Modal>
       <SupportModal

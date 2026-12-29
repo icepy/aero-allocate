@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, type ReactNode } from 'react'
+import { useT } from '../../lib/i18n'
 
 export function Modal({
   open,
@@ -13,6 +14,7 @@ export function Modal({
   onClose: () => void
   children: ReactNode
 }) {
+  const t = useT()
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -46,7 +48,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('Close', '关闭')}
             className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none text-accent-50 transition-colors hover:bg-accent-10 hover:text-foreground"
           >
             ×

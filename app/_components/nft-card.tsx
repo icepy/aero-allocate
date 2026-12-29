@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { TokenAmount } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 
 export type Pool = {
   chain: string;
@@ -91,6 +92,7 @@ export function NftCard({
   active: boolean;
   onSelect: () => void;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -101,7 +103,7 @@ export function NftCard({
       }`}
     >
       <span>#{nft.tokenId}</span>
-      {nft.held === true && <Badge tone="muted">Held</Badge>}
+      {nft.held === true && <Badge tone="muted">{t("Held", "持有")}</Badge>}
     </button>
   );
 }
