@@ -496,18 +496,14 @@ function AprTrend({
   const ticks = [0, 0.5, 1];
   const points = months.map((m, i) => {
     const x = axisPad + i * slot + slot / 2;
-    const y = m.apr == null || !Number.isFinite(m.apr)
-      ? null
-      : padT + plotH * (1 - Math.max(0, m.apr) / top);
+    const apr = m.apr == null || !Number.isFinite(m.apr) ? 0 : m.apr;
+    const y = padT + plotH * (1 - Math.max(0, apr) / top);
     return { x, y };
   });
   const segments: { x1: number; y1: number; x2: number; y2: number }[] = [];
   let prev: { x: number; y: number } | null = null;
   for (const p of points) {
-    if (p.y == null) {
-      prev = null;
-      continue;
-    }
+    if (p.y == null) continue;
     if (prev) segments.push({ x1: prev.x, y1: prev.y, x2: p.x, y2: p.y });
     prev = { x: p.x, y: p.y };
   }
