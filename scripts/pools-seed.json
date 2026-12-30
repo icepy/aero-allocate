@@ -1,0 +1,126 @@
+{
+  "chainId": 8453,
+  "LeafVoter": "0x382409fad8503FbCdbB27A4211551fa03e884078",
+  "pools": [
+    {
+      "address": "0xdeBAEbE5B2729f7D62072b2eA40472d78d2C1626",
+      "chainId": 8453,
+      "symbol": "WETH/VVV",
+      "type": "CL",
+      "gauge": "0xFc8922E268CCcbe8160e5C1AD546Af9705Cf0A61",
+      "leaf": "0xdeBAEbE5B2729f7D62072b2eA40472d78d2C1626"
+    },
+    {
+      "address": "0x4A7af46bC8aBc00048c6c7920a1488DAF568366c",
+      "chainId": 8453,
+      "symbol": "WETH/USDC",
+      "type": "CL",
+      "gauge": "0x46a9dCa72D78366571bE583aa69C1DC16E6889fB",
+      "leaf": "0x4A7af46bC8aBc00048c6c7920a1488DAF568366c"
+    },
+    {
+      "address": "0x42609aA1E58C5dD7E5a012DC74118fFf975F0Eac",
+      "chainId": 8453,
+      "symbol": "USDC/cbBTC",
+      "type": "CL",
+      "gauge": "0x74a30B3357121a822aDB91A539F4B11b5fb7cb3F",
+      "leaf": "0x42609aA1E58C5dD7E5a012DC74118fFf975F0Eac"
+    },
+    {
+      "address": "0x599C4225FE90214795a0be228D20d7680f8CED15",
+      "chainId": 8453,
+      "symbol": "USDC/ANTc",
+      "type": "CL",
+      "gauge": "0x5da48318C20e1fE4c0998ba138670F9B64E2F8b1",
+      "leaf": "0x599C4225FE90214795a0be228D20d7680f8CED15"
+    },
+    {
+      "address": "0xF668e21993f0ACd7ab00BB1cFbAeD0df28A3C8EC",
+      "chainId": 8453,
+      "symbol": "USDC/NVDAc",
+      "type": "CL",
+      "gauge": "0x230ec639aE09B4CDEA38b5665910E3B10f1B8eb8",
+      "leaf": "0xF668e21993f0ACd7ab00BB1cFbAeD0df28A3C8EC"
+    },
+    {
+      "address": "0x8fC836D9650a9839E8e5c4EDC22912378779aD03",
+      "chainId": 8453,
+      "symbol": "VVV/DIEM",
+      "type": "CL",
+      "gauge": "0x6dCa50a328aC12bF9A475F81C9d351CcF77F61D2",
+      "leaf": "0x8fC836D9650a9839E8e5c4EDC22912378779aD03"
+    },
+    {
+      "address": "0x66DCd42E6314B287110922AE36cB2a8bdEECc153",
+      "chainId": 8453,
+      "symbol": "USDC/MSTRc",
+      "type": "CL",
+      "gauge": "0xa958059616fAE8Cc0778662b3F033AFa582d7576",
+      "leaf": "0x66DCd42E6314B287110922AE36cB2a8bdEECc153"
+    },
+    {
+      "address": "0x16c70F04C3080a127486Cdf5a4C33c066bBF47C3",
+      "chainId": 8453,
+      "symbol": "USDC/GOOGLc",
+      "type": "CL",
+      "gauge": "0x89D6eEF2f1403a4Bc045dC9F994e30F518ECbfe4",
+      "leaf": "0x16c70F04C3080a127486Cdf5a4C33c066bBF47C3"
+    },
+    {
+      "address": "0x880dB7Dda4407D99508574E680d067D1164B3cFE",
+      "chainId": 8453,
+      "symbol": "USDC/SPCXc",
+      "type": "CL",
+      "gauge": "0x0CcF7cb21169934F4686cb895518Aa179bfCEa53",
+      "leaf": "0x880dB7Dda4407D99508574E680d067D1164B3cFE"
+    },
+    {
+      "address": "0x52C53a3232C84cB17b05349d68c9fd75df549e03",
+      "chainId": 8453,
+      "symbol": "WETH/AAVE",
+      "type": "CL",
+      "gauge": "0x25750d650F3fF6876BA80f9EAe47618A3dB95113",
+      "leaf": "0x52C53a3232C84cB17b05349d68c9fd75df549e03"
+    },
+    {
+      "address": "0x1A1157ebFbd8677C422fEfC0A8b18Dbb036b53B9",
+      "chainId": 8453, 
+      "symbol": "USDC/ANTS",
+      "type": "CL",
+      "gauge": "0x0797DA9F6E32307AB290D2715B97aE0946842B3d",
+      "leaf": "0x1A1157ebFbd8677C422fEfC0A8b18Dbb036b53B9"
+    },
+    {
+      "address":"0xc4D5E62261648a3Ceb127924F741C0929f040f13",
+      "chainId": 8453,
+      "symbol":"USDC/POD",
+      "type":"CL",
+      "gauge":"0x1DD07350114bAf9fa8d9Caf91CD5a3480D34Ec6f",
+      "leaf":"0xc4D5E62261648a3Ceb127924F741C0929f040f13"
+    },
+    {
+      "address": "0xc01c2800186207270BA5386532a8173C5b7dD194",
+      "chainId": 8453,
+      "symbol": "SOL/cbBTC",
+      "type": "CL",
+      "gauge": "0x81189366762Ce456DB7CF81181785bf22B5baEC6",
+      "leaf": "0xc01c2800186207270BA5386532a8173C5b7dD194"
+    },
+    {
+      "address": "0xCfddb3690Fa5782c0De447eD62A502Da65E9ce00",
+      "chainId": 8453,
+      "symbol": "BNKR/WETH",
+      "type": "CL",
+      "gauge": "0xe0fA8CeC2386eC254926DfacAF5D57481369EE8C",
+      "leaf": "0xCfddb3690Fa5782c0De447eD62A502Da65E9ce00"
+    },
+    {
+      "address": "0xc85D5CB72d1aaD6f152A8decAd228AE4A59Ac9B3",
+      "chainId": 8453,
+      "symbol": "AERO/WETH",
+      "type": "CL",
+      "gauge": "0xb1b27a2fa4E67a6d0Ee1aA9De97c8b1DDF54FDD4",
+      "leaf": "0xc85D5CB72d1aaD6f152A8decAd228AE4A59Ac9B3"
+    }
+  ]
+}
