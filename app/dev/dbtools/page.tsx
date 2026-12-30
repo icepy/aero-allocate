@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { openDb } from "../../lib/store";
-import { setLang, translate, useLang, useT } from "../../lib/i18n";
+import { openDb } from "../../../lib/store";
+import { setLang, translate, useLang, useT } from "../../../lib/i18n";
 
 type StoreName = "meta" | "years" | "snapshots" | "progress";
 
