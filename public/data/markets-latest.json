@@ -1,0 +1,845 @@
+{
+  "updatedAt": "2026-12-30T17:46:16.453Z",
+  "chainId": 8453,
+  "blockNumber": "77312002",
+  "blockTimestamp": 1798652776,
+  "window": "48h",
+  "summary": {
+    "totalPools": 15,
+    "degradedPools": 0,
+    "totalAllocationPower": 391417720.22,
+    "totalFees48hUsd": 169733.76,
+    "totalIncentives48hUsd": 5.38,
+    "totalRewards48hUsd": 169739.14
+  },
+  "pools": [
+    {
+      "address": "0xdeBAEbE5B2729f7D62072b2eA40472d78d2C1626",
+      "chainId": 8453,
+      "symbol": "WETH/VVV",
+      "type": "CL",
+      "gauge": "0xFc8922E268CCcbe8160e5C1AD546Af9705Cf0A61",
+      "leaf": "0xdeBAEbE5B2729f7D62072b2eA40472d78d2C1626",
+      "vrm": "0x76EE14BF2a644fEAB94828d7b804E331EB479d19",
+      "token0": {
+        "address": "0x4200000000000000000000000000000000000006",
+        "symbol": "WETH",
+        "decimals": 18
+      },
+      "token1": {
+        "address": "0xacfE6019Ed1A7Dc6f7B508C02d1b04ec88cC21bf",
+        "symbol": "VVV",
+        "decimals": 18
+      },
+      "tickSpacing": 100,
+      "isGaugeActive": true,
+      "allocationPower": 66220707.52,
+      "allocationPowerRaw": "66220707517910530562675228",
+      "fees48hUsd": 28539.9,
+      "incentives48hUsd": 1.56,
+      "rewards48hUsd": 28541.46,
+      "breakdown48hUsd": {
+        "fees": {
+          "sAero": 28539.9,
+          "lpUnstakedEstimate": 10930.78,
+          "poolTotalEstimate": 39470.69,
+          "unstakedShareRatio": 0.2769
+        },
+        "incentives": {
+          "sAero": 1.56,
+          "lp": 0,
+          "total": 1.56
+        },
+        "rewards": {
+          "sAero": 28541.46,
+          "lpEstimate": 10930.78
+        }
+      },
+      "windows": {
+        "fees": "prev_48h",
+        "incentives": "prev_48h"
+      },
+      "stakeAprPct": 19.83,
+      "feeSharePct": 99.99,
+      "delta7d": null,
+      "tags": [
+        "core"
+      ],
+      "degraded": false,
+      "degradedReasons": []
+    },
+    {
+      "address": "0x4A7af46bC8aBc00048c6c7920a1488DAF568366c",
+      "chainId": 8453,
+      "symbol": "WETH/USDC",
+      "type": "CL",
+      "gauge": "0x46a9dCa72D78366571bE583aa69C1DC16E6889fB",
+      "leaf": "0x4A7af46bC8aBc00048c6c7920a1488DAF568366c",
+      "vrm": "0x623de2A4cb208e8498Ae888Ec1eC805a105FeF48",
+      "token0": {
+        "address": "0x4200000000000000000000000000000000000006",
+        "symbol": "WETH",
+        "decimals": 18
+      },
+      "token1": {
+        "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "tickSpacing": 50,
+      "isGaugeActive": true,
+      "allocationPower": 112077143.39,
+      "allocationPowerRaw": "112077143385499938634721154",
+      "fees48hUsd": 49316.83,
+      "incentives48hUsd": 0,
+      "rewards48hUsd": 49316.83,
+      "breakdown48hUsd": {
+        "fees": {
+          "sAero": 49316.83,
+          "lpUnstakedEstimate": 10849.1,
+          "poolTotalEstimate": 60165.93,
+          "unstakedShareRatio": 0.1803
+        },
+        "incentives": {
+          "sAero": 0,
+          "lp": 0,
+          "total": 0
+        },
+        "rewards": {
+          "sAero": 49316.83,
+          "lpEstimate": 10849.1
+        }
+      },
+      "windows": {
+        "fees": "prev_48h",
+        "incentives": "prev_48h"
+      },
+      "stakeAprPct": 20.24,
+      "feeSharePct": 100,
+      "delta7d": null,
+      "tags": [
+        "core"
+      ],
+      "degraded": false,
+      "degradedReasons": []
+    },
+    {
+      "address": "0x42609aA1E58C5dD7E5a012DC74118fFf975F0Eac",
+      "chainId": 8453,
+      "symbol": "USDC/cbBTC",
+      "type": "CL",
+      "gauge": "0x74a30B3357121a822aDB91A539F4B11b5fb7cb3F",
+      "leaf": "0x42609aA1E58C5dD7E5a012DC74118fFf975F0Eac",
+      "vrm": "0x45BF43ecD849c6aedbAa86cAe629EBBB392B89A1",
+      "token0": {
+        "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "token1": {
+        "address": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        "symbol": "cbBTC",
+        "decimals": 8
+      },
+      "tickSpacing": 50,
+      "isGaugeActive": true,
+      "allocationPower": 67063751.55,
+      "allocationPowerRaw": "67063751553216640546816175",
+      "fees48hUsd": 29262.05,
+      "incentives48hUsd": 0,
+      "rewards48hUsd": 29262.05,
+      "breakdown48hUsd": {
+        "fees": {
+          "sAero": 29262.05,
+          "lpUnstakedEstimate": 5089.83,
+          "poolTotalEstimate": 34351.88,
+          "unstakedShareRatio": 0.1482
+        },
+        "incentives": {
+          "sAero": 0,
+          "lp": 0,
+          "total": 0
+        },
+        "rewards": {
+          "sAero": 29262.05,
+          "lpEstimate": 5089.83
+        }
+      },
+      "windows": {
+        "fees": "prev_48h",
+        "incentives": "prev_48h"
+      },
+      "stakeAprPct": 20.07,
+      "feeSharePct": 100,
+      "delta7d": null,
+      "tags": [
+        "core"
+      ],
+      "degraded": false,
+      "degradedReasons": []
+    },
+    {
+      "address": "0x599C4225FE90214795a0be228D20d7680f8CED15",
+      "chainId": 8453,
+      "symbol": "USDC/ANTc",
+      "type": "CL",
+      "gauge": "0x5da48318C20e1fE4c0998ba138670F9B64E2F8b1",
+      "leaf": "0x599C4225FE90214795a0be228D20d7680f8CED15",
+      "vrm": "0xcc4f8A5767e5343F138490F03642B5Ec402176b8",
+      "token0": {
+        "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "token1": {
+        "address": "0xb20000000000000000000016e38FD364d271Ba28",
+        "symbol": "ANTc",
+        "decimals": 8
+      },
+      "tickSpacing": 10,
+      "isGaugeActive": true,
+      "allocationPower": 32538651.75,
+      "allocationPowerRaw": "32538651754938478568786008",
+      "fees48hUsd": 16383.28,
+      "incentives48hUsd": 3.82,
+      "rewards48hUsd": 16387.1,
+      "breakdown48hUsd": {
+        "fees": {
+          "sAero": 16383.28,
+          "lpUnstakedEstimate": 575.21,
+          "poolTotalEstimate": 16958.48,
+          "unstakedShareRatio": 0.0339
+        },
+        "incentives": {
+          "sAero": 3.82,
+          "lp": 0,
+          "total": 3.82
+        },
+        "rewards": {
+          "sAero": 16387.1,
+          "lpEstimate": 575.21
+        }
+      },
+      "windows": {
+        "fees": "prev_48h",
+        "incentives": "prev_48h"
+      },
+      "stakeAprPct": 23.17,
+      "feeSharePct": 99.98,
+      "delta7d": null,
+      "tags": [
+        "core"
+      ],
+      "degraded": false,
+      "degradedReasons": []
+    },
+    {
+      "address": "0xF668e21993f0ACd7ab00BB1cFbAeD0df28A3C8EC",
+      "chainId": 8453,
+      "symbol": "USDC/NVDAc",
+      "type": "CL",
+      "gauge": "0x230ec639aE09B4CDEA38b5665910E3B10f1B8eb8",
+      "leaf": "0xF668e21993f0ACd7ab00BB1cFbAeD0df28A3C8EC",
+      "vrm": "0xFECfdb37189cf5aD415B34a34e4efe9d2C52E63F",
+      "token0": {
+        "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "token1": {
+        "address": "0xb20000000000000000000078ee7ce2fE4908108C",
+        "symbol": "NVDAc",
+        "decimals": 8
+      },
+      "tickSpacing": 10,
+      "isGaugeActive": true,
+      "allocationPower": 30704273.99,
+      "allocationPowerRaw": "30704273992565471211999215",
+      "fees48hUsd": 11194.65,
+      "incentives48hUsd": 0,
+      "rewards48hUsd": 11194.65,
+      "breakdown48hUsd": {
+        "fees": {
+          "sAero": 11194.65,
+          "lpUnstakedEstimate": 183.31,
+          "poolTotalEstimate": 11377.96,
+          "unstakedShareRatio": 0.0161
+        },
+        "incentives": {
+          "sAero": 0,
+          "lp": 0,
+          "total": 0
+        },
+        "rewards": {
+          "sAero": 11194.65,
+          "lpEstimate": 183.31
+        }
+      },
+      "windows": {
+        "fees": "prev_48h",
+        "incentives": "prev_48h"
+      },
+      "stakeAprPct": 16.77,
+      "feeSharePct": 100,
+      "delta7d": null,
+      "tags": [
+        "core"
+      ],
+      "degraded": false,
+      "degradedReasons": []
+    },
+    {
+      "address": "0x8fC836D9650a9839E8e5c4EDC22912378779aD03",
+      "chainId": 8453,
+      "symbol": "VVV/DIEM",
+      "type": "CL",
+      "gauge": "0x6dCa50a328aC12bF9A475F81C9d351CcF77F61D2",
+      "leaf": "0x8fC836D9650a9839E8e5c4EDC22912378779aD03",
+      "vrm": "0x40293B3aA4Cda39C16879Ed176fe8D4ccADed196",
+      "token0": {
+        "address": "0xacfE6019Ed1A7Dc6f7B508C02d1b04ec88cC21bf",
+        "symbol": "VVV",
+        "decimals": 18
+      },
+      "token1": {
+        "address": "0xF4d97F2da56e8c3098f3a8D538DB630A2606a024",
+        "symbol": "DIEM",
+        "decimals": 18
+      },
+      "tickSpacing": 100,
+      "isGaugeActive": true,
+      "allocationPower": 4687197.45,
+      "allocationPowerRaw": "4687197448748166475628574",
+      "fees48hUsd": 2177.4,
+      "incentives48hUsd": 0,
+      "rewards48hUsd": 2177.4,
+      "breakdown48hUsd": {
+        "fees": {
+          "sAero": 2177.4,
+          "lpUnstakedEstimate": 256.23,
+          "poolTotalEstimate": 2433.63,
+          "unstakedShareRatio": 0.1053
+        },
+        "incentives": {
+          "sAero": 0,
+          "lp": 0,
+          "total": 0
+        },
+        "rewards": {
+          "sAero": 2177.4,
+          "lpEstimate": 256.23
+        }
+      },
+      "windows": {
+        "fees": "prev_48h",
+        "incentives": "prev_48h"
+      },
+      "stakeAprPct": 21.37,
+      "feeSharePct": 100,
+      "delta7d": null,
+      "tags": [
+        "core"
+      ],
+      "degraded": false,
+      "degradedReasons": []
+    },
+    {
+      "address": "0x66DCd42E6314B287110922AE36cB2a8bdEECc153",
+      "chainId": 8453,
+      "symbol": "USDC/MSTRc",
+      "type": "CL",
+      "gauge": "0xa958059616fAE8Cc0778662b3F033AFa582d7576",
+      "leaf": "0x66DCd42E6314B287110922AE36cB2a8bdEECc153",
+      "vrm": "0xBE91f4e0B11c629d2534c00C5fd858f2b34989d4",
+      "token0": {
+        "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "token1": {
+        "address": "0xb2000000000000000000004884b426556b92883d",
+        "symbol": "MSTRc",
+        "decimals": 8
+      },
+      "tickSpacing": 10,
+      "isGaugeActive": true,
+      "allocationPower": 9605115.6,
+      "allocationPowerRaw": "9605115596504076459533775",
+      "fees48hUsd": 4456.42,
+      "incentives48hUsd": 0,
+      "rewards48hUsd": 4456.42,
+      "breakdown48hUsd": {
+        "fees": {
+          "sAero": 4456.42,
+          "lpUnstakedEstimate": 74.37,
+          "poolTotalEstimate": 4530.78,
+          "unstakedShareRatio": 0.0164
+        },
+        "incentives": {
+          "sAero": 0,
+          "lp": 0,
+          "total": 0
+        },
+        "rewards": {
+          "sAero": 4456.42,
+          "lpEstimate": 74.37
+        }
+      },
+      "windows": {
+        "fees": "prev_48h",
+        "incentives": "prev_48h"
+      },
+      "stakeAprPct": 21.34,
+      "feeSharePct": 100,
+      "delta7d": null,
+      "tags": [
+        "core"
+      ],
+      "degraded": false,
+      "degradedReasons": []
+    },
+    {
+      "address": "0x16c70F04C3080a127486Cdf5a4C33c066bBF47C3",
+      "chainId": 8453,
+      "symbol": "USDC/GOOGLc",
+      "type": "CL",
+      "gauge": "0x89D6eEF2f1403a4Bc045dC9F994e30F518ECbfe4",
+      "leaf": "0x16c70F04C3080a127486Cdf5a4C33c066bBF47C3",
+      "vrm": "0x24589D93932FF5c6f5f9fBFc2c90178daEA4472b",
+      "token0": {
+        "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "token1": {
+        "address": "0xb2000000000000000000002D0BA3164cc74f58B7",
+        "symbol": "GOOGLc",
+        "decimals": 8
+      },
+      "tickSpacing": 10,
+      "isGaugeActive": true,
+      "allocationPower": 6097882.62,
+      "allocationPowerRaw": "6097882621838573476641920",
+      "fees48hUsd": 2360.19,
+      "incentives48hUsd": 0,
+      "rewards48hUsd": 2360.19,
+      "breakdown48hUsd": {
+        "fees": {
+          "sAero": 2360.19,
+          "lpUnstakedEstimate": 50.63,
+          "poolTotalEstimate": 2410.81,
+          "unstakedShareRatio": 0.021
+        },
+        "incentives": {
+          "sAero": 0,
+          "lp": 0,
+          "total": 0
+        },
+        "rewards": {
+          "sAero": 2360.19,
+          "lpEstimate": 50.63
+        }
+      },
+      "windows": {
+        "fees": "prev_48h",
+        "incentives": "prev_48h"
+      },
+      "stakeAprPct": 17.81,
+      "feeSharePct": 100,
+      "delta7d": null,
+      "tags": [
+        "core"
+      ],
+      "degraded": false,
+      "degradedReasons": []
+    },
+    {
+      "address": "0x880dB7Dda4407D99508574E680d067D1164B3cFE",
+      "chainId": 8453,
+      "symbol": "USDC/SPCXc",
+      "type": "CL",
+      "gauge": "0x0CcF7cb21169934F4686cb895518Aa179bfCEa53",
+      "leaf": "0x880dB7Dda4407D99508574E680d067D1164B3cFE",
+      "vrm": "0xE1717637e87a9e6170cAA73A606dB66D4a7d45db",
+      "token0": {
+        "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "token1": {
+        "address": "0xb2000000000000000000007b9fcbd005511aCBd5",
+        "symbol": "SPCXc",
+        "decimals": 8
+      },
+      "tickSpacing": 10,
+      "isGaugeActive": true,
+      "allocationPower": 11625248.48,
+      "allocationPowerRaw": "11625248479592441047501572",
+      "fees48hUsd": 5222.06,
+      "incentives48hUsd": 0,
+      "rewards48hUsd": 5222.06,
+      "breakdown48hUsd": {
+        "fees": {
+          "sAero": 5222.06,
+          "lpUnstakedEstimate": 147.6,
+          "poolTotalEstimate": 5369.66,
+          "unstakedShareRatio": 0.0275
+        },
+        "incentives": {
+          "sAero": 0,
+          "lp": 0,
+          "total": 0
+        },
+        "rewards": {
+          "sAero": 5222.06,
+          "lpEstimate": 147.6
+        }
+      },
+      "windows": {
+        "fees": "prev_48h",
+        "incentives": "prev_48h"
+      },
+      "stakeAprPct": 20.66,
+      "feeSharePct": 100,
+      "delta7d": null,
+      "tags": [
+        "core"
+      ],
+      "degraded": false,
+      "degradedReasons": []
+    },
+    {
+      "address": "0x52C53a3232C84cB17b05349d68c9fd75df549e03",
+      "chainId": 8453,
+      "symbol": "WETH/AAVE",
+      "type": "CL",
+      "gauge": "0x25750d650F3fF6876BA80f9EAe47618A3dB95113",
+      "leaf": "0x52C53a3232C84cB17b05349d68c9fd75df549e03",
+      "vrm": "0xCB7144fA56FE545b0A6557874FeE773DDCAB7e84",
+      "token0": {
+        "address": "0x4200000000000000000000000000000000000006",
+        "symbol": "WETH",
+        "decimals": 18
+      },
+      "token1": {
+        "address": "0x63706e401c06ac8513145b7687A14804d17f814b",
+        "symbol": "AAVE",
+        "decimals": 18
+      },
+      "tickSpacing": 200,
+      "isGaugeActive": true,
+      "allocationPower": 3902240.4,
+      "allocationPowerRaw": "3902240400039022443653106",
+      "fees48hUsd": 2215,
+      "incentives48hUsd": 0,
+      "rewards48hUsd": 2215,
+      "breakdown48hUsd": {
+        "fees": {
+          "sAero": 2215,
+          "lpUnstakedEstimate": 70.61,
+          "poolTotalEstimate": 2285.61,
+          "unstakedShareRatio": 0.0309
+        },
+        "incentives": {
+          "sAero": 0,
+          "lp": 0,
+          "total": 0
+        },
+        "rewards": {
+          "sAero": 2215,
+          "lpEstimate": 70.61
+        }
+      },
+      "windows": {
+        "fees": "prev_48h",
+        "incentives": "prev_48h"
+      },
+      "stakeAprPct": 26.11,
+      "feeSharePct": 100,
+      "delta7d": null,
+      "tags": [
+        "core",
+        "under-allocated"
+      ],
+      "degraded": false,
+      "degradedReasons": []
+    },
+    {
+      "address": "0x1A1157ebFbd8677C422fEfC0A8b18Dbb036b53B9",
+      "chainId": 8453,
+      "symbol": "USDC/ANTS",
+      "type": "CL",
+      "gauge": "0x0797DA9F6E32307AB290D2715B97aE0946842B3d",
+      "leaf": "0x1A1157ebFbd8677C422fEfC0A8b18Dbb036b53B9",
+      "vrm": "0xbE523C980435290C33f5c6C1AD024C52dB8D4CD6",
+      "token0": {
+        "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "token1": {
+        "address": "0xa87EE81b2C0Bc659307ca2D9ffdC38514DD85263",
+        "symbol": "ANTS",
+        "decimals": 18
+      },
+      "tickSpacing": 100,
+      "isGaugeActive": true,
+      "allocationPower": 5809559.77,
+      "allocationPowerRaw": "5809559766755517283565863",
+      "fees48hUsd": 1773.45,
+      "incentives48hUsd": 0,
+      "rewards48hUsd": 1773.45,
+      "breakdown48hUsd": {
+        "fees": {
+          "sAero": 1773.45,
+          "lpUnstakedEstimate": 10.53,
+          "poolTotalEstimate": 1783.98,
+          "unstakedShareRatio": 0.0059
+        },
+        "incentives": {
+          "sAero": 0,
+          "lp": 0,
+          "total": 0
+        },
+        "rewards": {
+          "sAero": 1773.45,
+          "lpEstimate": 10.53
+        }
+      },
+      "windows": {
+        "fees": "prev_48h",
+        "incentives": "prev_48h"
+      },
+      "stakeAprPct": 14.04,
+      "feeSharePct": 100,
+      "delta7d": null,
+      "tags": [
+        "core",
+        "crowded"
+      ],
+      "degraded": false,
+      "degradedReasons": []
+    },
+    {
+      "address": "0xc4D5E62261648a3Ceb127924F741C0929f040f13",
+      "chainId": 8453,
+      "symbol": "USDC/POD",
+      "type": "CL",
+      "gauge": "0x1DD07350114bAf9fa8d9Caf91CD5a3480D34Ec6f",
+      "leaf": "0xc4D5E62261648a3Ceb127924F741C0929f040f13",
+      "vrm": "0x716f912dc08b800db659da250e5c67C50376A99c",
+      "token0": {
+        "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "token1": {
+        "address": "0xeD664536023d8E4b1640C394777D34aBAFF1dF8F",
+        "symbol": "POD",
+        "decimals": 18
+      },
+      "tickSpacing": 200,
+      "isGaugeActive": true,
+      "allocationPower": 2905507.4,
+      "allocationPowerRaw": "2905507398619560517033850",
+      "fees48hUsd": 1613.02,
+      "incentives48hUsd": 0,
+      "rewards48hUsd": 1613.02,
+      "breakdown48hUsd": {
+        "fees": {
+          "sAero": 1613.02,
+          "lpUnstakedEstimate": 25.71,
+          "poolTotalEstimate": 1638.73,
+          "unstakedShareRatio": 0.0157
+        },
+        "incentives": {
+          "sAero": 0,
+          "lp": 0,
+          "total": 0
+        },
+        "rewards": {
+          "sAero": 1613.02,
+          "lpEstimate": 25.71
+        }
+      },
+      "windows": {
+        "fees": "prev_48h",
+        "incentives": "prev_48h"
+      },
+      "stakeAprPct": 25.54,
+      "feeSharePct": 100,
+      "delta7d": null,
+      "tags": [
+        "core",
+        "under-allocated"
+      ],
+      "degraded": false,
+      "degradedReasons": []
+    },
+    {
+      "address": "0xc01c2800186207270BA5386532a8173C5b7dD194",
+      "chainId": 8453,
+      "symbol": "SOL/cbBTC",
+      "type": "CL",
+      "gauge": "0x81189366762Ce456DB7CF81181785bf22B5baEC6",
+      "leaf": "0xc01c2800186207270BA5386532a8173C5b7dD194",
+      "vrm": "0xf56B5FEDe125344482e5398A6b9683EEac5ECDbC",
+      "token0": {
+        "address": "0x311935Cd80B76769bF2ecC9D8Ab7635b2139cf82",
+        "symbol": "SOL",
+        "decimals": 9
+      },
+      "token1": {
+        "address": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        "symbol": "cbBTC",
+        "decimals": 8
+      },
+      "tickSpacing": 10,
+      "isGaugeActive": true,
+      "allocationPower": 3518228.5,
+      "allocationPowerRaw": "3518228497838998616711531",
+      "fees48hUsd": 1366.26,
+      "incentives48hUsd": 0,
+      "rewards48hUsd": 1366.26,
+      "breakdown48hUsd": {
+        "fees": {
+          "sAero": 1366.26,
+          "lpUnstakedEstimate": 59.37,
+          "poolTotalEstimate": 1425.63,
+          "unstakedShareRatio": 0.0416
+        },
+        "incentives": {
+          "sAero": 0,
+          "lp": 0,
+          "total": 0
+        },
+        "rewards": {
+          "sAero": 1366.26,
+          "lpEstimate": 59.37
+        }
+      },
+      "windows": {
+        "fees": "prev_48h",
+        "incentives": "prev_48h"
+      },
+      "stakeAprPct": 17.87,
+      "feeSharePct": 100,
+      "delta7d": null,
+      "tags": [
+        "core"
+      ],
+      "degraded": false,
+      "degradedReasons": []
+    },
+    {
+      "address": "0xCfddb3690Fa5782c0De447eD62A502Da65E9ce00",
+      "chainId": 8453,
+      "symbol": "BNKR/WETH",
+      "type": "CL",
+      "gauge": "0xe0fA8CeC2386eC254926DfacAF5D57481369EE8C",
+      "leaf": "0xCfddb3690Fa5782c0De447eD62A502Da65E9ce00",
+      "vrm": "0x14206D7547Fab5fbCEC73E28B3424eb8d58812f2",
+      "token0": {
+        "address": "0x22aF33FE49fD1Fa80c7149773dDe5890D3c76F3b",
+        "symbol": "BNKR",
+        "decimals": 18
+      },
+      "token1": {
+        "address": "0x4200000000000000000000000000000000000006",
+        "symbol": "WETH",
+        "decimals": 18
+      },
+      "tickSpacing": 200,
+      "isGaugeActive": true,
+      "allocationPower": 1225881.4,
+      "allocationPowerRaw": "1225881403741191965915553",
+      "fees48hUsd": 517.7,
+      "incentives48hUsd": 0,
+      "rewards48hUsd": 517.7,
+      "breakdown48hUsd": {
+        "fees": {
+          "sAero": 517.7,
+          "lpUnstakedEstimate": 2.47,
+          "poolTotalEstimate": 520.17,
+          "unstakedShareRatio": 0.0047
+        },
+        "incentives": {
+          "sAero": 0,
+          "lp": 0,
+          "total": 0
+        },
+        "rewards": {
+          "sAero": 517.7,
+          "lpEstimate": 2.47
+        }
+      },
+      "windows": {
+        "fees": "prev_48h",
+        "incentives": "prev_48h"
+      },
+      "stakeAprPct": 19.43,
+      "feeSharePct": 100,
+      "delta7d": null,
+      "tags": [
+        "core"
+      ],
+      "degraded": false,
+      "degradedReasons": []
+    },
+    {
+      "address": "0xc85D5CB72d1aaD6f152A8decAd228AE4A59Ac9B3",
+      "chainId": 8453,
+      "symbol": "AERO/WETH",
+      "type": "CL",
+      "gauge": "0xb1b27a2fa4E67a6d0Ee1aA9De97c8b1DDF54FDD4",
+      "leaf": "0xc85D5CB72d1aaD6f152A8decAd228AE4A59Ac9B3",
+      "vrm": "0x5426E4b968f43aC88E90d1a71C38A148618e1542",
+      "token0": {
+        "address": "0x3f5bF3EdAc59d650D8fDf9657a71F2f904A3a4Ee",
+        "symbol": "AERO",
+        "decimals": 18
+      },
+      "token1": {
+        "address": "0x4200000000000000000000000000000000000006",
+        "symbol": "WETH",
+        "decimals": 18
+      },
+      "tickSpacing": 200,
+      "isGaugeActive": true,
+      "allocationPower": 33436330.4,
+      "allocationPowerRaw": "33436330396362395211541864",
+      "fees48hUsd": 13335.55,
+      "incentives48hUsd": 0,
+      "rewards48hUsd": 13335.55,
+      "breakdown48hUsd": {
+        "fees": {
+          "sAero": 13335.55,
+          "lpUnstakedEstimate": 784.08,
+          "poolTotalEstimate": 14119.62,
+          "unstakedShareRatio": 0.0555
+        },
+        "incentives": {
+          "sAero": 0,
+          "lp": 0,
+          "total": 0
+        },
+        "rewards": {
+          "sAero": 13335.55,
+          "lpEstimate": 784.08
+        }
+      },
+      "windows": {
+        "fees": "prev_48h",
+        "incentives": "prev_48h"
+      },
+      "stakeAprPct": 18.35,
+      "feeSharePct": 100,
+      "delta7d": null,
+      "tags": [
+        "core"
+      ],
+      "degraded": false,
+      "degradedReasons": []
+    }
+  ]
+}
