@@ -487,11 +487,19 @@ export default function ScreenerPage() {
   if (!loaded) {
     return (
       <div className="min-h-screen bg-background text-foreground">
-        <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6">
-          <div className="skeleton h-14 rounded-2xl" />
-          <div className="mt-6 skeleton h-44 rounded-2xl" />
-          <div className="mt-6 skeleton h-80 rounded-2xl" />
-        </div>
+        <AppHeader
+          subtitle={t(
+            `${SCREENER_NETWORKS.length} Chains · 48h On-chain Scan`,
+            `全网 ${SCREENER_NETWORKS.length} 条链 · 48h 实时扫描`,
+          )}
+        />
+        <main className="mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6">
+          <div className="grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
+            <div className="skeleton h-52 rounded-2xl" />
+            <div className="skeleton h-52 rounded-2xl" />
+          </div>
+          <div className="mt-6 skeleton h-72 rounded-2xl" />
+        </main>
       </div>
     );
   }
@@ -503,14 +511,6 @@ export default function ScreenerPage() {
           `${SCREENER_NETWORKS.length} Chains · 48h On-chain Scan`,
           `全网 ${SCREENER_NETWORKS.length} 条链 · 48h 实时扫描`,
         )}
-        actions={
-          <Link
-            href="/"
-            className="rounded-full bg-accent-5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent-10"
-          >
-            {t("← Home", "← 首页")}
-          </Link>
-        }
       />
 
       <main className="mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6">

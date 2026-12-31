@@ -431,17 +431,16 @@ export default function Page() {
   if (!loaded) {
     return (
       <div className="min-h-screen bg-background text-foreground">
-        <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6">
-          <div className="skeleton h-14 rounded-2xl" />
-          <div className="mt-6 grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
-            <div className="skeleton h-72 rounded-2xl" />
-            <div className="skeleton h-72 rounded-2xl" />
+        <AppHeader
+          subtitle={t("sAERO Allocation Ledger", "sAERO 分配账本")}
+        />
+        <main className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6">
+          <div className="grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
+            <div className="skeleton h-64 rounded-2xl" />
+            <div className="skeleton h-64 rounded-2xl" />
           </div>
-          <div className="mt-6 grid gap-4 lg:grid-cols-[1.55fr_.85fr]">
-            <div className="skeleton h-96 rounded-2xl" />
-            <div className="skeleton h-96 rounded-2xl" />
-          </div>
-        </div>
+          <div className="mt-6 skeleton h-72 rounded-2xl" />
+        </main>
       </div>
     );
   }
@@ -455,14 +454,6 @@ export default function Page() {
       )}
       <AppHeader
         subtitle={t("sAERO Allocation Ledger", "sAERO 分配账本")}
-        actions={
-          <Link
-            href="/screener"
-            className="rounded-full bg-accent-5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent-10"
-          >
-            {t("Screener", "全网初筛")}
-          </Link>
-        }
       />
 
       <main className="mx-auto max-w-7xl px-4 pb-6 pt-6 sm:px-6">

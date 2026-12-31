@@ -1204,26 +1204,42 @@ export function LedgerView({ year }: { year: string }) {
       <AppHeader
         subtitle={`${t("sAERO Allocation Ledger", "sAERO 分配账本")} · ${ledger?.year ?? year}`}
         actions={
-          <>
-            {address && (
-              <span
-                className="hidden rounded-full bg-accent-5 px-2.5 py-1 font-mono text-[10px] text-accent-50 sm:inline"
-                title={address}
-              >
-                {shortAddress(address)}
-              </span>
-            )}
-            <Link
-              href="/"
-              className="rounded-full bg-accent-5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent-10"
+          address ? (
+            <span
+              className="hidden rounded-full bg-accent-5 px-2.5 py-1 font-mono text-[10px] text-accent-50 sm:inline"
+              title={address}
             >
-              {t("← Years", "← 年份")}
-            </Link>
-          </>
+              {shortAddress(address)}
+            </span>
+          ) : undefined
         }
       />
 
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-5 px-4 py-2.5">
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/"
+              className="rounded-lg bg-accent-10 px-2.5 py-1 text-xs font-medium text-accent-50 transition-colors hover:text-foreground"
+            >
+              {t("← All Years", "← 年份列表")}
+            </Link>
+            <span className="text-sm font-semibold tabular-nums">
+              {ledger?.year ?? year}
+            </span>
+          </div>
+          <div className="flex items-center gap-1 rounded-full bg-accent-10 p-0.5 text-xs">
+            <span className="rounded-full bg-background px-3 py-1 font-medium text-foreground shadow-sm">
+              {t("Ledger", "账本")}
+            </span>
+            <Link
+              href={`/analytics/${year}`}
+              className="rounded-full px-3 py-1 font-medium text-accent-50 transition-colors hover:text-foreground"
+            >
+              {t("Analytics", "历史分析")}
+            </Link>
+          </div>
+        </div>
         {error && (
           <div className="rounded-xl bg-red-50/10 px-4 py-3 text-sm text-red-50">
             {t("Failed to load: ", "加载失败：")}{error}

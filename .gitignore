@@ -43,3 +43,5 @@ probe.txt
 scripts/data/
 sync.log
 test/*
+ANALYTICS.md
+ANALYTICS_DESIGN_REVIEW.md

@@ -91,7 +91,8 @@ const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 const MULTICALL3_ADDRESS =
   "0xcA11bde05977b3631167028862bE2a173976CA11" as Address;
 const WINDOW_48H_SECS = 48 * 60 * 60;
-const FEE_INTEGRATION_SEGMENTS = 8;
+const MAX_EXACT_CHECKPOINTS = 120;
+const SAMPLED_CHECKPOINT_SEGMENTS = 64;
 const COARSE_FILTER_MIN_USD = 60;
 const FEE_PRECISION = 10n ** 24n;
 const RATE_PRECISION = 10n ** 18n;
@@ -115,6 +116,7 @@ const screenerAbi = parseAbi([
   "function symbol() view returns (string)",
   "function decimals() view returns (uint8)",
   "function supplyAt(uint256) view returns (uint256)",
+  "function globalCheckpointIndex() view returns (uint256)",
   "function feeRewardPerVotingPower() view returns (uint256,uint256,uint256,uint256)",
   "function getPriorSupplyIndex(uint256) view returns (uint256)",
   "function feeRewardPerVotingPowerAt(uint256) view returns (uint256,uint256,uint256,uint256)",
@@ -773,6 +775,39 @@ function toUsd(
   return { usd: human * price };
 }
 
+interface GlobalPoint {
+  bias: bigint;
+  slope: bigint;
+  ts: number;
+  permanent: bigint;
+}
+
+function normGlobalPoint(raw: unknown): GlobalPoint | null {
+  if (raw == null) return null;
+  const pick = (i: number, name: string) =>
+    Array.isArray(raw) ? raw[i] : (raw as Record<string, unknown>)[name];
+  const tsVal = Number(pick(2, "ts"));
+  if (!Number.isFinite(tsVal)) return null;
+  return {
+    bias: BigInt((pick(0, "bias") as bigint | number | string) ?? 0),
+    slope: BigInt((pick(1, "slope") as bigint | number | string) ?? 0),
+    ts: tsVal,
+    permanent: BigInt(
+      (pick(3, "permanentStakeBalance") as bigint | number | string) ?? 0,
+    ),
+  };
+}
+
+function supplyFromGlobalPoint(cp: GlobalPoint, atTs: number): bigint {
+  let decayedBias = cp.bias > 0n ? cp.bias : 0n;
+  if (cp.slope > 0n && atTs > cp.ts) {
+    const d = cp.slope * BigInt(atTs - cp.ts);
+    decayedBias = decayedBias > d ? decayedBias - d : 0n;
+  }
+  const perm = cp.permanent > 0n ? cp.permanent : 0n;
+  return perm + decayedBias;
+}
+
 export async function runNetworkScreener(
   opts: RunScreenerOptions,
 ): Promise<ScreenerResult> {
@@ -964,6 +999,7 @@ export async function runNetworkScreener(
       supplyStartRaw,
       accNowRaw,
       priorIdxRaw,
+      globalIdxRaw,
       incCountRaw,
     ] = await Promise.all([
       rpc.read(vrm, "token0"),
@@ -972,6 +1008,7 @@ export async function runNetworkScreener(
       rpc.read(vrm, "supplyAt", [BigInt(tStart)]),
       rpc.read(vrm, "feeRewardPerVotingPower"),
       rpc.read(vrm, "getPriorSupplyIndex", [BigInt(tStart)]),
+      rpc.read(vrm, "globalCheckpointIndex"),
       rpc.read(vrm, "incentiveCount"),
     ]);
 
@@ -1137,16 +1174,15 @@ export async function runNetworkScreener(
       }
     }
 
-    // Stage 2: only run 8-segment fee integration if coarse rewards >= $60
+    // Stage 2: exact checkpoint-by-checkpoint fee integration if coarse rewards >= $60
     if (
       needsPreciseFees &&
       feeToken0Raw != null &&
       feeToken1Raw != null &&
-      supplyNow != null &&
-      supplyStart != null &&
       accNow != null &&
       startAcc != null &&
-      typeof priorIdxRaw === "bigint"
+      typeof priorIdxRaw === "bigint" &&
+      typeof globalIdxRaw === "bigint"
     ) {
       const cf0 = toUsd(chain, feeToken0Raw, token0, priceCache);
       const cf1 = toUsd(chain, feeToken1Raw, token1, priceCache);
@@ -1156,164 +1192,100 @@ export async function runNetworkScreener(
           : null;
 
       if (coarseTotal == null || coarseTotal >= COARSE_FILTER_MIN_USD) {
-        const stepSecs = Math.floor(
-          (blockTimestamp - tStart) / FEE_INTEGRATION_SEGMENTS,
-        );
-        const midTimestamps: number[] = [];
-        for (let k = 1; k < FEE_INTEGRATION_SEGMENTS; k++) {
-          midTimestamps.push(tStart + k * stepSecs);
-        }
-
-        const [
-          midIndicesRaw,
-          midSuppliesRaw,
-          startCpRaw,
-          nextCpRaw,
-          nextAccRaw,
-        ] = await Promise.all([
-          Promise.all(
-            midTimestamps.map((ts) =>
-              rpc.read(vrm, "getPriorSupplyIndex", [BigInt(ts)]),
-            ),
-          ),
-          Promise.all(
-            midTimestamps.map((ts) => rpc.read(vrm, "supplyAt", [BigInt(ts)])),
-          ),
-          rpc.read(vrm, "globalRewardPointHistory", [priorIdxRaw]),
-          rpc.read(vrm, "globalRewardPointHistory", [priorIdxRaw + 1n]),
-          rpc.read(vrm, "feeRewardPerVotingPowerAt", [priorIdxRaw + 1n]),
-        ]);
-
-        const allMidValid =
-          midIndicesRaw.every((v) => typeof v === "bigint") &&
-          midSuppliesRaw.every((v) => typeof v === "bigint");
-
-        if (!allMidValid) {
-          feeToken0Raw = null;
-          feeToken1Raw = null;
-          reasons.push("vrm_fees_48h_read_failed");
+        if (globalIdxRaw === 0n) {
+          feeToken0Raw = 0n;
+          feeToken1Raw = 0n;
         } else {
-          const priorIndices: bigint[] = [
-            priorIdxRaw,
-            ...(midIndicesRaw as bigint[]),
-          ];
-          const supplies: bigint[] = [
-            supplyStart,
-            ...(midSuppliesRaw as bigint[]),
-            supplyNow,
-          ];
+          const startIdx =
+            priorIdxRaw > globalIdxRaw ? globalIdxRaw : priorIdxRaw;
+          const cpSpan = Number(globalIdxRaw - startIdx);
 
-          const accByIndex = new Map<
-            string,
-            readonly [bigint, bigint, bigint, bigint]
-          >();
-          accByIndex.set(priorIdxRaw.toString(), startAcc);
-
-          const extraIndices = Array.from(
-            new Set(
-              priorIndices
-                .map((idx) => idx.toString())
-                .filter((k) => k !== priorIdxRaw.toString()),
-            ),
-          ).map((s) => BigInt(s));
-
-          const extraAccRaw = await Promise.all(
-            extraIndices.map((idx) =>
-              rpc.read(vrm, "feeRewardPerVotingPowerAt", [idx]),
-            ),
-          );
-
-          let extraOk = true;
-          for (let i = 0; i < extraIndices.length; i++) {
-            const rawVal = extraAccRaw[i];
-            if (Array.isArray(rawVal) && rawVal.length >= 2) {
-              accByIndex.set(
-                extraIndices[i]!.toString(),
-                rawVal as unknown as readonly [bigint, bigint, bigint, bigint],
-              );
-            } else {
-              extraOk = false;
-              break;
+          // Build checkpoint index list covering [startIdx .. globalIdxRaw]
+          const cpIndices: bigint[] = [];
+          if (cpSpan <= MAX_EXACT_CHECKPOINTS) {
+            for (let i = startIdx; i <= globalIdxRaw; i++) {
+              cpIndices.push(i);
             }
+          } else {
+            const set = new Set<bigint>([startIdx, startIdx + 1n, globalIdxRaw]);
+            for (let k = 1; k < SAMPLED_CHECKPOINT_SEGMENTS; k++) {
+              const offset = BigInt(
+                Math.floor((cpSpan * k) / SAMPLED_CHECKPOINT_SEGMENTS),
+              );
+              set.add(startIdx + offset);
+            }
+            cpIndices.push(
+              ...Array.from(set).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
+            );
           }
 
-          if (!extraOk) {
+          const [cpPointsRaw, cpAccsRaw] = await Promise.all([
+            Promise.all(
+              cpIndices.map((idx) =>
+                rpc.read(vrm, "globalRewardPointHistory", [idx]),
+              ),
+            ),
+            Promise.all(
+              cpIndices.map((idx) =>
+                idx === priorIdxRaw
+                  ? Promise.resolve(startAcc)
+                  : rpc.read(vrm, "feeRewardPerVotingPowerAt", [idx]),
+              ),
+            ),
+          ]);
+
+          const cpPoints = cpPointsRaw.map(normGlobalPoint);
+          const cpAccs = cpAccsRaw.map((raw) =>
+            Array.isArray(raw) && raw.length >= 2
+              ? (raw as unknown as readonly [bigint, bigint, bigint, bigint])
+              : null,
+          );
+
+          if (cpPoints.some((p) => p == null) || cpAccs.some((a) => a == null)) {
             feeToken0Raw = null;
             feeToken1Raw = null;
             reasons.push("vrm_fees_48h_read_failed");
           } else {
-            const startCpTs = Number(
-              (startCpRaw as { ts?: number | bigint } | null)?.ts ??
-                (Array.isArray(startCpRaw) ? startCpRaw[2] : 0) ??
-                0,
-            );
-            if (startCpTs > 0 && startCpTs < tStart) {
-              const nextCpTs = Number(
-                (nextCpRaw as { ts?: number | bigint } | null)?.ts ??
-                  (Array.isArray(nextCpRaw) ? nextCpRaw[2] : 0) ??
-                  0,
-              );
-              const nextAcc =
-                Array.isArray(nextAccRaw) && nextAccRaw.length >= 2
-                  ? (nextAccRaw as unknown as readonly [
-                      bigint,
-                      bigint,
-                      bigint,
-                      bigint,
-                    ])
-                  : null;
-
-              let endTs = 0;
-              let endAccForInterp: readonly [
-                bigint,
-                bigint,
-                bigint,
-                bigint,
-              ] | null = null;
-              if (nextCpTs > tStart && nextAcc != null) {
-                endTs = nextCpTs;
-                endAccForInterp = nextAcc;
-              } else if (nextCpTs === 0 && blockTimestamp > tStart) {
-                endTs = blockTimestamp;
-                endAccForInterp = accNow;
-              }
-
-              if (endTs > startCpTs && endAccForInterp != null) {
-                const before = BigInt(tStart - startCpTs);
-                const span = BigInt(endTs - startCpTs);
-                const interp0 =
-                  endAccForInterp[0] > startAcc[0]
-                    ? startAcc[0] +
-                      ((endAccForInterp[0] - startAcc[0]) * before) / span
-                    : startAcc[0];
-                const interp1 =
-                  endAccForInterp[1] > startAcc[1]
-                    ? startAcc[1] +
-                      ((endAccForInterp[1] - startAcc[1]) * before) / span
-                    : startAcc[1];
-                accByIndex.set(priorIdxRaw.toString(), [
-                  interp0,
-                  interp1,
-                  startAcc[2],
-                  startAcc[3],
-                ]);
-              }
-            }
-
             let sum0 = 0n;
             let sum1 = 0n;
-            for (let k = 0; k < FEE_INTEGRATION_SEGMENTS; k++) {
-              const sAcc = accByIndex.get(priorIndices[k]!.toString())!;
-              const eAcc =
-                k === FEE_INTEGRATION_SEGMENTS - 1
-                  ? accNow
-                  : accByIndex.get(priorIndices[k + 1]!.toString())!;
+
+            for (let k = 0; k < cpIndices.length; k++) {
+              const cp = cpPoints[k]!;
+              const sAcc = cpAccs[k]!;
+              const isLast = k === cpIndices.length - 1;
+              const nextCp = isLast ? null : cpPoints[k + 1]!;
+              const eAcc = isLast ? accNow : cpAccs[k + 1]!;
+              const segStartTs = cp.ts;
+              const segEndTs = isLast ? blockTimestamp : nextCp!.ts;
+
+              if (segStartTs <= 0 || segEndTs <= segStartTs) continue;
+              if (segEndTs <= tStart) continue;
+
               const dAcc0 = eAcc[0] > sAcc[0] ? eAcc[0] - sAcc[0] : 0n;
               const dAcc1 = eAcc[1] > sAcc[1] ? eAcc[1] - sAcc[1] : 0n;
-              const segSupply = (supplies[k]! + supplies[k + 1]!) / 2n;
-              sum0 += (dAcc0 * segSupply) / FEE_PRECISION;
-              sum1 += (dAcc1 * segSupply) / FEE_PRECISION;
+              if (dAcc0 === 0n && dAcc1 === 0n) continue;
+
+              // Exact supply active during [segStartTs, segEndTs) before next checkpoint changes supply
+              const sStart = supplyFromGlobalPoint(cp, segStartTs);
+              const sEnd = supplyFromGlobalPoint(cp, segEndTs);
+              const segSupply = (sStart + sEnd) / 2n;
+              if (segSupply <= 0n) continue;
+
+              let segFee0 = (dAcc0 * segSupply) / FEE_PRECISION;
+              let segFee1 = (dAcc1 * segSupply) / FEE_PRECISION;
+
+              // Prorate only the straddling first checkpoint that started before tStart
+              if (segStartTs < tStart) {
+                const overlap = BigInt(segEndTs - tStart);
+                const span = BigInt(segEndTs - segStartTs);
+                segFee0 = (segFee0 * overlap) / span;
+                segFee1 = (segFee1 * overlap) / span;
+              }
+
+              sum0 += segFee0;
+              sum1 += segFee1;
             }
+
             feeToken0Raw = sum0;
             feeToken1Raw = sum1;
           }

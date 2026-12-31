@@ -6,6 +6,7 @@ const STORE_META = "meta";
 const STORE_YEARS = "years";
 const STORE_SNAPSHOTS = "snapshots";
 const STORE_PROGRESS = "progress";
+const STORE_NFT_SNAPSHOTS = "nft_snapshots";
 
 type StoreSchema = {
   name: string;
@@ -18,6 +19,7 @@ const SCHEMA: StoreSchema[] = [
   { name: STORE_YEARS, keyPath: "year", indexes: [] },
   { name: STORE_SNAPSHOTS, keyPath: "year", indexes: [] },
   { name: STORE_PROGRESS, keyPath: "id", indexes: [] },
+  { name: STORE_NFT_SNAPSHOTS, keyPath: "id", indexes: [] },
 ];
 
 const META_KEY = "alchemyKey";
@@ -45,6 +47,17 @@ export type SnapshotVersion = {
 export type ProgressRecord = {
   id: string;
   payload: unknown;
+};
+
+export type NftSnapshotRecord = {
+  id: string;
+  year: number;
+  tokenId: string;
+  generatedAt: string;
+  totalUsdc: number;
+  yearApr: number | null;
+  version: number;
+  data: LedgerFile;
 };
 
 type MetaRecord = {
@@ -370,5 +383,65 @@ export async function resetAll(): Promise<void> {
   tx.objectStore(STORE_YEARS).clear();
   tx.objectStore(STORE_SNAPSHOTS).clear();
   tx.objectStore(STORE_PROGRESS).clear();
+  await txDone(tx);
+}
+
+export function nftSnapshotId(year: number, tokenId: string): string {
+  return `${year}|${tokenId}`;
+}
+
+export async function listNftSnapshots(): Promise<NftSnapshotRecord[]> {
+  if (!isBrowser()) return [];
+  try {
+    const db = await openDb();
+    const tx = db.transaction(STORE_NFT_SNAPSHOTS, "readonly");
+    const rows = await requestToPromise(
+      tx.objectStore(STORE_NFT_SNAPSHOTS).getAll() as IDBRequest<
+        NftSnapshotRecord[]
+      >,
+    );
+    return rows
+      .filter((r) => typeof r?.id === "string" && typeof r?.tokenId === "string")
+      .sort((a, b) => (b.generatedAt || "").localeCompare(a.generatedAt || ""));
+  } catch {
+    return [];
+  }
+}
+
+export async function getNftSnapshot(
+  year: number,
+  tokenId: string,
+): Promise<NftSnapshotRecord | null> {
+  if (!isBrowser()) return null;
+  try {
+    const db = await openDb();
+    const tx = db.transaction(STORE_NFT_SNAPSHOTS, "readonly");
+    const row = await requestToPromise(
+      tx.objectStore(STORE_NFT_SNAPSHOTS).get(nftSnapshotId(year, tokenId)) as IDBRequest<
+        NftSnapshotRecord | undefined
+      >,
+    );
+    return row ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function putNftSnapshot(record: NftSnapshotRecord): Promise<void> {
+  if (!isBrowser()) return;
+  const db = await openDb();
+  const tx = db.transaction(STORE_NFT_SNAPSHOTS, "readwrite");
+  tx.objectStore(STORE_NFT_SNAPSHOTS).put(record);
+  await txDone(tx);
+}
+
+export async function removeNftSnapshot(
+  year: number,
+  tokenId: string,
+): Promise<void> {
+  if (!isBrowser()) return;
+  const db = await openDb();
+  const tx = db.transaction(STORE_NFT_SNAPSHOTS, "readwrite");
+  tx.objectStore(STORE_NFT_SNAPSHOTS).delete(nftSnapshotId(year, tokenId));
   await txDone(tx);
 }
