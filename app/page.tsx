@@ -432,7 +432,7 @@ export default function Page() {
     return (
       <div className="min-h-screen bg-background text-foreground">
         <AppHeader
-          subtitle={t("sAERO Allocation Ledger", "sAERO 分配账本")}
+          subtitle={t("sAERO Annual Ledger", "sAERO 年度账本")}
         />
         <main className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6">
           <div className="grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
@@ -453,7 +453,7 @@ export default function Page() {
         <VersionWarning onReset={() => void handleResetLocalData()} />
       )}
       <AppHeader
-        subtitle={t("sAERO Allocation Ledger", "sAERO 分配账本")}
+        subtitle={t("sAERO Annual Ledger", "sAERO 年度账本")}
       />
 
       <main className="mx-auto max-w-7xl px-4 pb-6 pt-6 sm:px-6">
@@ -461,7 +461,10 @@ export default function Page() {
           <div className="rounded-2xl bg-accent-5 p-5 sm:p-6">
             <div className="flex items-center gap-2 text-xs text-accent-50">
               <span className="h-1.5 w-1.5 rounded-full bg-green-50" />
-              {t("On-chain data · Local compute · No wallet", "链上数据 · 本地计算 · 无需钱包")}
+              {t(
+                "On-chain · Local compute · No wallet connect",
+                "链上重建 · 本地计算 · 无需连接钱包",
+              )}
             </div>
             <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
               {t("See where your sAERO", "查看你的 sAERO")}
@@ -469,7 +472,10 @@ export default function Page() {
               {t("votes went", "投票去向")}
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-accent-50">
-              {t("Reconstruct your yearly sAERO allocation ledger from on-chain data.", "根据链上数据重建你的 sAERO 年度分配账本。")}
+              {t(
+                "Enter a wallet address to reconstruct yearly multichain votes, rewards, and analytics from on-chain data.",
+                "输入钱包地址，按自然年从链上重建多链投票记录、月度奖励与历史分析。",
+              )}
             </p>
             <div className="mt-6 grid grid-cols-3 gap-3 border-t border-accent-10 pt-4">
               <div>
@@ -480,15 +486,15 @@ export default function Page() {
               </div>
               <div>
                 <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                  {t("Basis", "依据")}
+                  {t("Basis", "口径")}
                 </div>
-                <div className="mt-0.5 text-sm font-semibold">{t("Accumulator month", "累积月份")}</div>
+                <div className="mt-0.5 text-sm font-semibold">{t("Calendar month", "自然月")}</div>
               </div>
               <div>
                 <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
                   {t("Privacy", "隐私")}
                 </div>
-                <div className="mt-0.5 text-sm font-semibold">{t("Local browser", "本地浏览器")}</div>
+                <div className="mt-0.5 text-sm font-semibold">{t("Local browser", "仅存本地")}</div>
               </div>
             </div>
           </div>
@@ -498,21 +504,33 @@ export default function Page() {
             <ul className="mt-3 space-y-3 text-xs leading-relaxed text-accent-50">
               <li className="flex gap-2">
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-40" />
-                {t("Pools and vote weights by month", "按月份显示的池子与投票权重")}
+                {t(
+                  "Monthly multichain pools and voting weight distribution",
+                  "按月拆解多链池子与投票权重分布",
+                )}
               </li>
               <li className="flex gap-2">
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-40" />
-                {t("Rewards earned, in tokens and USD", "所得奖励（代币与美元）")}
+                {t(
+                  "Fee and incentive rewards in token amounts and USD",
+                  "手续费与激励的代币数量及美元估值",
+                )}
               </li>
               <li className="flex gap-2">
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-40" />
-                {t("Idle voting power", "闲置投票权")}
+                {t(
+                  "Idle voting power and single-NFT historical analytics",
+                  "闲置投票权与单 NFT 深度历史分析",
+                )}
               </li>
             </ul>
             <div className="mt-4 border-t border-accent-10 pt-3">
-              <h3 className="text-xs font-semibold">{t("How to read the numbers", "如何解读这些数字")}</h3>
+              <h3 className="text-xs font-semibold">{t("How to read the numbers", "统计口径")}</h3>
               <p className="mt-1.5 text-[11px] leading-relaxed text-accent-50">
-                {t("Rewards are attributed to the accumulator month. USD values use current prices. Idle voting power is time-weighted.", "奖励归属于累积月份。美元价值使用当前价格。闲置投票权按时间加权。")}
+                {t(
+                  "Rewards are grouped by calendar month at current spot USD prices. Idle voting power is time-weighted.",
+                  "奖励按自然月归集，美元价值按当前现货价折算；闲置投票权按时间加权计算。",
+                )}
               </p>
             </div>
           </div>
@@ -602,7 +620,7 @@ export default function Page() {
                       htmlFor="wallet-address"
                       className="text-sm font-semibold"
                     >
-                      {t("Address", "地址")}
+                      {t("Wallet Address", "钱包地址")}
                     </label>
                     <div className="mt-2">
                       {address ? (
@@ -723,7 +741,10 @@ export default function Page() {
                 {t("Synced years", "已同步年份")}
               </h2>
               <p className="mt-1 text-xs text-accent-50">
-                {t("Open a card to view the full ledger", "打开卡片查看完整账本")}
+                {t(
+                  "Open a year to view its ledger or historical analytics",
+                  "进入年度账本或历史分析视图",
+                )}
               </p>
             </div>
             {yearRecords.length > 0 && (
@@ -767,26 +788,35 @@ export default function Page() {
                       </div>
                     </div>
                     <div>
-                      <div className="text-accent-50">{t("Status", "状态")}</div>
-                      <div className="mt-0.5 font-semibold">{entry.status || "—"}</div>
+                      <div className="text-accent-50">{t("Synced at", "同步时间")}</div>
+                      <div
+                        className="mt-0.5 truncate text-accent-50"
+                        title={entry.generatedAt ? fmtDate(entry.generatedAt) : ""}
+                      >
+                        {entry.generatedAt ? fmtDate(entry.generatedAt) : "—"}
+                      </div>
                     </div>
-                  </div>
-                  <div className="mt-3 text-[10px] text-accent-50">
-                    {entry.generatedAt
-                      ? t(`Synced ${fmtDate(entry.generatedAt)}`, `同步于 ${fmtDate(entry.generatedAt)}`)
-                      : "—"}
                   </div>
                   <div className="mt-4 flex items-center justify-between gap-2 border-t border-accent-10 pt-3">
                     {entry.status === "ready" ? (
-                      <Link
-                        href={`/ledger/${entry.year}`}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-brand-40 underline-offset-2 transition-colors hover:underline"
-                      >
-                        {t("View details", "查看详情")}
-                        <ArrowIcon className="h-3.5 w-3.5" />
-                      </Link>
+                      <div className="flex items-center gap-3.5">
+                        <Link
+                          href={`/ledger/${entry.year}`}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-brand-40 underline-offset-2 transition-colors hover:underline"
+                        >
+                          {t("Ledger", "账本")}
+                          <ArrowIcon className="h-3.5 w-3.5" />
+                        </Link>
+                        <Link
+                          href={`/analytics/${entry.year}`}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-foreground underline-offset-2 transition-colors hover:text-brand-40 hover:underline"
+                        >
+                          {t("Analytics", "分析")}
+                          <ArrowIcon className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 cursor-default">
+                      <span className="inline-flex cursor-default items-center gap-1 text-xs font-medium text-slate-400">
                         {t("View details", "查看详情")}
                       </span>
                     )}
@@ -821,7 +851,7 @@ export default function Page() {
         <footer className="mt-10 border-t border-accent-10 pt-5 text-[11px] text-accent-50">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>
-              {t("Aero Allocate · Data read on-chain from", "Aero Allocate · 数据读取自链上")}{" "}
+              {t("AeroScope · Data read on-chain from", "AeroScope · 数据读取自链上")}{" "}
               <a
                 href="https://aero.xyz/"
                 target="_blank"
@@ -830,7 +860,7 @@ export default function Page() {
               >
                 Aero
               </a>
-              {t("'s contracts. Open source —", "的合约。开源 —")}{" "}
+              {t("'s contracts. Open source —", " 合约。开源 —")}{" "}
               <a
                 href="https://github.com/icepy/aero-allocate"
                 target="_blank"

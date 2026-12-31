@@ -11,21 +11,21 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://aero.varlab.dev"),
-  title: "Aero Allocate - Reconstruct your yearly sAERO allocation ledger from on-chain data.",
-  description: "On-chain ledger of sAERO voting power allocation and rewards",
+  title: "AeroScope - sAERO allocation ledger, NFT analytics & live multichain pool scan.",
+  description: "Independent on-chain ledger, historical analytics, and live pool screener for sAERO NFTs",
   openGraph: {
     type: "website",
-    siteName: "Aero Allocate",
+    siteName: "AeroScope",
     url: "/",
     images: [{ url: ogImage.src, width: ogImage.width, height: ogImage.height }],
-    title: "Aero Allocate - Reconstruct your yearly sAERO allocation ledger from on-chain data.",
-    description: "On-chain ledger of sAERO voting power allocation and rewards",
+    title: "AeroScope - sAERO allocation ledger, NFT analytics & live multichain pool scan.",
+    description: "Independent on-chain ledger, historical analytics, and live pool screener for sAERO NFTs",
   },
   twitter: {
     card: "summary_large_image",
     images: [ogImage.src],
-    title: "Aero Allocate - Reconstruct your yearly sAERO allocation ledger from on-chain data.",
-    description: "On-chain ledger of sAERO voting power allocation and rewards",
+    title: "AeroScope - sAERO allocation ledger, NFT analytics & live multichain pool scan.",
+    description: "Independent on-chain ledger, historical analytics, and live pool screener for sAERO NFTs",
   },
 };
 

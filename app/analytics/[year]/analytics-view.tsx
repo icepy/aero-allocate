@@ -385,19 +385,19 @@ function InsightCard({ insight }: { insight: AnalyticsInsight }) {
         : "bg-accent-10 text-accent-50";
 
   return (
-    <div className={`rounded-xl border p-4 ${tone}`}>
+    <div className={`min-w-0 overflow-hidden rounded-xl border p-4 ${tone}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium uppercase ${badgeTone}`}>
+        <div className="flex min-w-0 items-center gap-2">
+          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium uppercase ${badgeTone}`}>
             {insight.severity}
           </span>
-          <span className="text-xs font-semibold">{insight.title}</span>
+          <span className="min-w-0 break-words text-xs font-semibold">{insight.title}</span>
         </div>
-        <span className="rounded bg-accent-10 px-1.5 py-0.5 font-mono text-[10px] text-accent-50">
+        <span className="shrink-0 rounded bg-accent-10 px-1.5 py-0.5 font-mono text-[10px] text-accent-50">
           {insight.period}
         </span>
       </div>
-      <p className="mt-2 text-xs leading-relaxed text-accent-60 dark:text-accent-50">
+      <p className="mt-2 break-words text-xs leading-relaxed text-accent-60 dark:text-accent-50">
         {insight.description}
       </p>
       <div className="mt-2.5 flex items-center justify-between">
@@ -410,15 +410,15 @@ function InsightCard({ insight }: { insight: AnalyticsInsight }) {
         </button>
       </div>
       {open && (
-        <div className="mt-2 space-y-1.5 rounded-lg bg-background/70 p-2.5 text-[11px] text-accent-50">
-          <div>
+        <div className="mt-2 space-y-1.5 overflow-hidden rounded-lg bg-background/70 p-2.5 text-[11px] text-accent-50">
+          <div className="break-all">
             <span className="font-medium text-foreground">{t("Source fields: ", "源字段：")}</span>
             <span className="font-mono text-[10px]">
               {insight.evidence.sourceFields.join(", ")}
             </span>
           </div>
           {insight.evidence.refs && insight.evidence.refs.length > 0 && (
-            <div>
+            <div className="break-all">
               <span className="font-medium text-foreground">{t("Refs: ", "关联标识：")}</span>
               <span className="font-mono text-[10px]">
                 {insight.evidence.refs.join(", ")}
@@ -426,7 +426,7 @@ function InsightCard({ insight }: { insight: AnalyticsInsight }) {
             </div>
           )}
           {insight.evidence.caveats && insight.evidence.caveats.length > 0 && (
-            <div>
+            <div className="break-words">
               <span className="font-medium text-foreground">{t("Caveats: ", "口径提示：")}</span>
               <span>{insight.evidence.caveats.join(" ")}</span>
             </div>

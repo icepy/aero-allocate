@@ -489,8 +489,8 @@ export default function ScreenerPage() {
       <div className="min-h-screen bg-background text-foreground">
         <AppHeader
           subtitle={t(
-            `${SCREENER_NETWORKS.length} Chains · 48h On-chain Scan`,
-            `全网 ${SCREENER_NETWORKS.length} 条链 · 48h 实时扫描`,
+            `${SCREENER_NETWORKS.length}-Chain 48h Live Scan`,
+            `${SCREENER_NETWORKS.length} 链 48h 实时扫描`,
           )}
         />
         <main className="mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6">
@@ -508,8 +508,8 @@ export default function ScreenerPage() {
     <div className="min-h-screen bg-background text-foreground">
       <AppHeader
         subtitle={t(
-          `${SCREENER_NETWORKS.length} Chains · 48h On-chain Scan`,
-          `全网 ${SCREENER_NETWORKS.length} 条链 · 48h 实时扫描`,
+          `${SCREENER_NETWORKS.length}-Chain 48h Live Scan`,
+          `${SCREENER_NETWORKS.length} 链 48h 实时扫描`,
         )}
       />
 
@@ -520,17 +520,17 @@ export default function ScreenerPage() {
               <div className="flex items-center gap-2 text-xs text-accent-50">
                 <span className="h-1.5 w-1.5 rounded-full bg-green-50" />
                 {t(
-                  "On-chain 48h scan · Read-only · Does not touch snapshots",
-                  "链上 48h 实时扫描 · 只读 · 不影响静态快照与历史数据",
+                  "Read-only on-chain scan · Does not touch your ledger",
+                  "链上只读扫描 · 不修改本地账本",
                 )}
               </div>
               <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-                {t("Full-Network Pool Screener", "全网池子初筛")}
+                {t("Live Multichain Pool Scan", "全网池子实时扫描")}
               </h1>
               <p className="mt-2 max-w-lg text-sm leading-relaxed text-accent-50">
                 {t(
-                  "Scan all 8 Aero chains before voting to surface high-APR pools and thin-vote opportunities.",
-                  "投票前一键扫描 Aero 全网 8 条链，快速定位高 APR 主池与低票权潜力池。",
+                  "Scan active pools across 8 chains before voting, grouped by 48h rewards and current voting power.",
+                  "投票前一键扫描 8 条链的活跃池子，按 48h 奖励规模与当前票权厚度分层呈现。",
                 )}
               </p>
             </div>
@@ -590,7 +590,7 @@ export default function ScreenerPage() {
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl bg-accent-5 p-5">
+          <div className="flex flex-col rounded-2xl bg-accent-5 p-5">
             {scanning || progress != null ? (
               <>
                 <div className="flex items-center justify-between gap-2">
@@ -618,8 +618,8 @@ export default function ScreenerPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 grid grid-cols-4 gap-2">
-                  <div className="rounded-xl bg-background px-3 py-2.5">
+                <div className="mt-3 grid grid-cols-4 gap-2">
+                  <div className="rounded-xl bg-background px-3 py-2">
                     <div className="text-[10px] text-accent-50">
                       {t("Scanned", "已扫描")}
                     </div>
@@ -630,21 +630,21 @@ export default function ScreenerPage() {
                       </span>
                     </div>
                   </div>
-                  <div className="rounded-xl bg-background px-3 py-2.5">
+                  <div className="rounded-xl bg-background px-3 py-2">
                     <div className="text-[10px] text-accent-50">≥ $1,000</div>
                     <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-green-50">
                       {highPools.length}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-background px-3 py-2.5">
+                  <div className="rounded-xl bg-background px-3 py-2">
                     <div className="text-[10px] text-accent-50">$100–$1k</div>
                     <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-brand-40">
                       {midPools.length}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-background px-3 py-2.5">
+                  <div className="rounded-xl bg-background px-3 py-2">
                     <div className="text-[10px] text-accent-50">
-                      {t("Skipped", "降级跳过")}
+                      {t("Incomplete", "数据不全")}
                     </div>
                     <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-amber-50">
                       {degradedCount}
@@ -659,91 +659,77 @@ export default function ScreenerPage() {
                       style={{ width: `${progressPct}%` }}
                     />
                   </div>
-                  {progress?.message && (
-                    <div className="mt-1.5 truncate font-mono text-[11px] text-accent-50">
-                      {progress.message}
-                    </div>
-                  )}
-                </div>
-
-                {progress?.coverage && progress.coverage.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-accent-10 pt-3">
-                    {progress.coverage.map((c) => (
-                      <span
-                        key={c.chain}
-                        title={c.error}
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                          c.ok
-                            ? "bg-background text-foreground"
-                            : "bg-red-50/10 text-red-50"
-                        }`}
-                      >
-                        <span
-                          className="h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: CHAIN_COLOR[c.chain] }}
-                        />
-                        {CHAIN_LABEL[c.chain]}
-                        <span className="font-mono text-accent-50">
-                          {c.ok ? c.gauges : "×"}
-                        </span>
-                      </span>
-                    ))}
+                  <div className="mt-1.5 h-4 truncate font-mono text-[11px] text-accent-50">
+                    {progress?.message ?? "\u00A0"}
                   </div>
-                )}
+                </div>
               </>
             ) : (
-              <>
-                <div>
-                  <h2 className="text-sm font-semibold">
-                    {t("Screening Rules", "初筛规则")}
-                  </h2>
-                  <div className="mt-3 space-y-2.5">
-                    <div className="flex items-center justify-between gap-3 rounded-xl bg-background px-3.5 py-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="h-2 w-2 rounded-full bg-green-50" />
-                        <span className="text-xs font-medium">
-                          {t("Rewards ≥ $1,000", "总奖励 ≥ $1,000")}
-                        </span>
-                      </div>
-                      <span className="text-[11px] text-accent-50">
-                        {t("Ranked by APR ↓", "按 APR 从高到低")}
+              <div>
+                <h2 className="text-sm font-semibold">
+                  {t("Scan Tiers", "分层规则")}
+                </h2>
+                <div className="mt-3 space-y-2.5">
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-background px-3.5 py-2.5">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-green-50" />
+                      <span className="text-xs font-medium">
+                        {t("Rewards ≥ $1,000", "总奖励 ≥ $1,000")}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-3 rounded-xl bg-background px-3.5 py-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="h-2 w-2 rounded-full bg-brand-40" />
-                        <span className="text-xs font-medium">
-                          {t("Rewards $100 – $1,000", "总奖励 $100 – $1,000")}
-                        </span>
-                      </div>
-                      <span className="text-[11px] text-accent-50">
-                        {t("Ranked by Votes ↑", "按票权厚度从低到高")}
+                    <span className="text-[11px] text-accent-50">
+                      {t("Ranked by APR ↓", "按 APR 从高到低")}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-background px-3.5 py-2.5">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-brand-40" />
+                      <span className="text-xs font-medium">
+                        {t("Rewards $100 – $1,000", "总奖励 $100 – $1,000")}
                       </span>
                     </div>
+                    <span className="text-[11px] text-accent-50">
+                      {t("Ranked by Votes ↑", "按票权厚度从低到高")}
+                    </span>
                   </div>
                 </div>
+              </div>
+            )}
 
-                <div className="mt-4 border-t border-accent-10 pt-3">
-                  <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                    {t("Supported Networks", "扫描网络")}
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {SCREENER_NETWORKS.map((net) => (
+            <div className="mt-auto border-t border-accent-10 pt-3">
+              <div className="flex flex-wrap gap-1.5">
+                {SCREENER_NETWORKS.map((net) => {
+                  const cov = progress?.coverage?.find(
+                    (c) => c.chain === net.key,
+                  );
+                  const failed = cov != null && !cov.ok;
+                  return (
+                    <span
+                      key={net.key}
+                      title={cov?.error}
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                        failed
+                          ? "bg-red-50/10 text-red-50"
+                          : "bg-background text-accent-50"
+                      }`}
+                    >
                       <span
-                        key={net.key}
-                        className="inline-flex items-center gap-1 rounded-full bg-background px-2 py-0.5 text-[10px] font-medium text-accent-50"
-                      >
-                        <span
-                          className="h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: CHAIN_COLOR[net.key] }}
-                        />
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: CHAIN_COLOR[net.key] }}
+                      />
+                      <span className={cov?.ok ? "text-foreground" : ""}>
                         {net.label}
                       </span>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
+                      {(scanning || progress != null) && (
+                        <span className="font-mono text-accent-50">
+                          {cov ? (cov.ok ? cov.gauges : "×") : "…"}
+                        </span>
+                      )}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -775,55 +761,88 @@ export default function ScreenerPage() {
           </div>
         )}
 
-        <section className="mt-6 space-y-8">
-          <PoolResultTable
-            title={t("Total Rewards ≥ $1,000", "总奖励 ≥ $1,000")}
-            subtitle={t(
-              "fees + incentives ≥ $1,000 · Sorted by APR descending",
-              "fees + incentives ≥ $1,000 · 按 APR 从高到低排序（空值排最后）",
-            )}
-            pools={highPools}
-            emptyText={
-              scanning
-                ? t("Scanning on-chain gauges…", "正在扫描全网 8 条链的池子…")
-                : progress == null
-                  ? t(
-                      'Click "Start Scan" above to run a full-network scan.',
-                      "点击上方「开始扫描」触发全网初筛。",
-                    )
+        {!scanning && progress == null ? (
+          <section className="mt-6 rounded-2xl border border-dashed border-accent-20 bg-accent-5/60 px-6 py-12 text-center">
+            <p className="text-sm font-medium text-foreground">
+              {t(
+                "Ready to scan 8 chains",
+                "准备就绪，可扫描全网 8 条链",
+              )}
+            </p>
+            <p className="mx-auto mt-1.5 max-w-xl text-xs leading-relaxed text-accent-50">
+              {t(
+                'Click "Start Scan" above to load High-Reward Pools (≥ $1,000) and Low-Vote Active Pools ($100 – $1,000).',
+                "点击上方「开始扫描」后，将自动分层展示高奖励池（≥ $1,000）与低票权活跃池（$100 – $1,000）。",
+              )}
+            </p>
+          </section>
+        ) : scanning && highPools.length === 0 && midPools.length === 0 ? (
+          <section className="mt-6 rounded-2xl border border-dashed border-accent-20 bg-accent-5/60 px-6 py-12 text-center">
+            <div className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-brand-40" />
+              {t(
+                "Scanning 8 chains…",
+                "正在扫描全网 8 条链…",
+              )}
+            </div>
+            <p className="mx-auto mt-1.5 max-w-xl text-xs leading-relaxed text-accent-50">
+              {t(
+                "Qualifying pools will stream in below as each chain responds.",
+                "符合条件的池子将在扫描到结果后实时呈现在下方。",
+              )}
+            </p>
+          </section>
+        ) : (
+          <section className="mt-6 space-y-8">
+            <PoolResultTable
+              title={t("High-Reward Pools (≥ $1,000)", "高奖励池（≥ $1,000）")}
+              subtitle={t(
+                "Past 48h fees + next 48h incentives ≥ $1,000 · Sorted by APR descending",
+                "近 48h 实测手续费 + 未来 48h 激励 ≥ $1,000 · 按 APR 从高到低",
+              )}
+              pools={highPools}
+              emptyText={
+                scanning
+                  ? t("Scanning on-chain gauges…", "正在扫描全网 8 条链的池子…")
                   : t(
-                      "No non-degraded pools with rewards ≥ $1,000.",
-                      "没有非降级池子满足总奖励 ≥ $1,000。",
+                      "No qualifying pools found in the current 48h window.",
+                      "当前 48h 窗口内暂无满足条件的池子。",
                     )
-            }
-            copiedKey={copiedKey}
-            onCopy={handleCopyAddress}
-          />
+              }
+              copiedKey={copiedKey}
+              onCopy={handleCopyAddress}
+            />
 
-          <PoolResultTable
-            title={t("Total Rewards $100 – $1,000", "总奖励 $100 – $1,000")}
-            subtitle={t(
-              "$100 < fees + incentives < $1,000 · Sorted by Allocation Power ascending",
-              "$100 < fees + incentives < $1,000 · 按票权厚度从低到高排序（空值排最后）",
-            )}
-            pools={midPools}
-            emptyText={
-              scanning
-                ? t("Scanning on-chain gauges…", "正在扫描全网 8 条链的池子…")
-                : progress == null
-                  ? t(
-                      'Click "Start Scan" above to run a full-network scan.',
-                      "点击上方「开始扫描」触发全网初筛。",
-                    )
+            <PoolResultTable
+              title={t(
+                "Low-Vote Active Pools ($100 – $1,000)",
+                "低票权活跃池（$100 – $1,000）",
+              )}
+              subtitle={t(
+                "48h rewards $100 – $1,000 · Sorted by current voting power ascending",
+                "48h 奖励 $100–$1,000 · 按当前票权厚度从低到高",
+              )}
+              pools={midPools}
+              emptyText={
+                scanning
+                  ? t("Scanning on-chain gauges…", "正在扫描全网 8 条链的池子…")
                   : t(
-                      "No non-degraded pools with rewards between $100 and $1,000.",
-                      "没有非降级池子满足 $100 < 总奖励 < $1,000。",
+                      "No qualifying pools found in the current 48h window.",
+                      "当前 48h 窗口内暂无满足条件的池子。",
                     )
-            }
-            copiedKey={copiedKey}
-            onCopy={handleCopyAddress}
-          />
-        </section>
+              }
+              copiedKey={copiedKey}
+              onCopy={handleCopyAddress}
+            />
+          </section>
+        )}
+
+        <footer className="mt-8 border-t border-accent-10 pt-4 text-[11px] leading-relaxed text-accent-50">
+          {t(
+            "Methodology: Fees reflect actual on-chain accrual over the past 48h; incentives reflect scheduled emissions over the next 48h. Est. / 10k VP is a static estimate based on current voting power and does not account for future dilution.",
+            "口径说明：手续费为过去 48h 链上实测，激励为未来 48h 释放计划；10k VP 预估按当前票权静态折算，未计入后续新增投票稀释。",
+          )}
+        </footer>
       </main>
     </div>
   );

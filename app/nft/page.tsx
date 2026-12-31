@@ -201,7 +201,7 @@ export default function NftIndexPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <AppHeader subtitle={t("Single-NFT Analytics", "单 NFT 历史分析")} />
+      <AppHeader subtitle={t("sAERO NFT Analytics", "sAERO NFT 历史分析")} />
 
       <main className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6">
         <section className="rise-in grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
@@ -210,8 +210,8 @@ export default function NftIndexPage() {
               <div className="flex items-center gap-2 text-xs text-accent-50">
                 <span className="h-1.5 w-1.5 rounded-full bg-green-50" />
                 {t(
-                  "Single NFT · Isolated local cache · No wallet",
-                  "单 NFT 视角 · 独立本地缓存 · 不影响钱包账本",
+                  "No wallet needed · Isolated from your ledger",
+                  "无需钱包 · 独立存储 · 不影响年度账本",
                 )}
               </div>
               <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
@@ -219,8 +219,8 @@ export default function NftIndexPage() {
               </h1>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-accent-50">
                 {t(
-                  "Enter an sAERO token id and select a calendar year. Cached reports open directly; new queries sync here and appear in your saved list below.",
-                  "输入 sAERO token id 并选择年份。已有缓存直接进入详情；新查询在本页同步并添加到下方列表。",
+                  "Enter any sAERO NFT ID and year to inspect its monthly rewards, multichain allocation, and pool history.",
+                  "输入任意 sAERO NFT 编号与年份，查看其跨月收益、多链配置与池子变化；已同步记录可直接点击打开。",
                 )}
               </p>
             </div>
@@ -243,10 +243,10 @@ export default function NftIndexPage() {
               </div>
               <div>
                 <div className="text-[10px] font-medium uppercase tracking-wide text-accent-50">
-                  {t("Storage", "存储")}
+                  {t("Privacy", "隐私")}
                 </div>
                 <div className="mt-0.5 text-sm font-semibold">
-                  {t("Isolated cache", "独立缓存")}
+                  {t("Local browser", "仅存本地")}
                 </div>
               </div>
             </div>
@@ -261,22 +261,22 @@ export default function NftIndexPage() {
                 <li className="flex gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-40" />
                   {t(
-                    "Normalized daily rewards, monthly APR, and weighted yearly APR",
-                    "日均奖励、月度 APR 与资金-天加权年度 APR",
+                    "Daily rewards, monthly APR, and weighted yearly APR",
+                    "日均奖励、月度与年度加权 APR",
                   )}
                 </li>
                 <li className="flex gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-40" />
                   {t(
-                    "Cross-month multichain allocation migration and pool entry / exit",
-                    "跨月多链票权迁移与池子进出生命周期",
+                    "Cross-month multichain allocation and pool entry / exit",
+                    "跨月多链票权分布与池子进出变化",
                   )}
                 </li>
                 <li className="flex gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-40" />
                   {t(
-                    "Rule-based historical insights with verifiable source evidence",
-                    "基于确定性规则与可溯源证据的历史结论",
+                    "Auto-generated historical insights with verifiable evidence",
+                    "自动生成的历史洞察与可核验数据依据",
                   )}
                 </li>
               </ul>
@@ -284,12 +284,12 @@ export default function NftIndexPage() {
 
             <div className="mt-4 border-t border-accent-10 pt-3">
               <h3 className="text-xs font-semibold">
-                {t("Storage & scope", "存储与统计口径")}
+                {t("Data & scope", "统计口径")}
               </h3>
               <p className="mt-1.5 text-[11px] leading-relaxed text-accent-50">
                 {t(
-                  "Saved in an isolated IndexedDB store separate from your wallet ledger. Figures are by calendar year using current spot USD prices; cross-year history is not yet available.",
-                  "结果保存在独立的 IndexedDB 缓存中，绝不修改你的钱包年度账本。数据按自然年统计并以当前现货价折算，跨年历史待补。",
+                  "Reconstructed on-chain by calendar year using current spot USD prices. Stored locally in your browser, separate from your wallet ledger.",
+                  "数据按自然年从链上重建，美元价值按当前现货价折算；记录仅保存在本地浏览器，不与钱包账本混用。",
                 )}
               </p>
             </div>
@@ -368,10 +368,11 @@ export default function NftIndexPage() {
         <section className="mt-6">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">
-              {t("Saved Single-NFT Reports", "已查询的单 NFT 记录")}
+              {t("Synced sAERO NFTs", "已同步的 sAERO NFT")}
             </h2>
             <span className="text-[11px] text-accent-50">
-              {records.length} {t("saved", "条本地缓存")}
+              {records.length}{" "}
+              {records.length === 1 ? t("record", "条记录") : t("records", "条记录")}
             </span>
           </div>
 
@@ -383,8 +384,8 @@ export default function NftIndexPage() {
           ) : records.length === 0 ? (
             <div className="mt-3 rounded-2xl border border-dashed border-accent-20 py-12 text-center text-xs text-accent-50">
               {t(
-                "No single-NFT reports cached yet. Enter a token id above to run your first query.",
-                "暂无本地查询记录。请在上方输入 token id 开始查询。",
+                "No sAERO NFT records yet. Enter an NFT ID above to get started.",
+                "暂无记录。请在上方输入 NFT 编号开始同步。",
               )}
             </div>
           ) : (
@@ -439,9 +440,9 @@ export default function NftIndexPage() {
                         disabled={syncing || !apiKey}
                         onClick={() => void syncNft(rec.tokenId, rec.year)}
                         className="rounded-lg px-2 py-1 text-[11px] text-accent-50 transition-colors hover:bg-accent-10 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
-                        title={t("Re-sync", "重新同步")}
+                        title={t("Refresh", "更新")}
                       >
-                        {t("Re-sync", "重拉")}
+                        {t("Refresh", "更新")}
                       </button>
                       <button
                         type="button"

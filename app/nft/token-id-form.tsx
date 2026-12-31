@@ -85,7 +85,7 @@ export function TokenIdForm({
           onKeyDown={(e) => {
             if (e.key === "Enter") submit();
           }}
-          placeholder={placeholder ?? t("Token id, e.g. 2059", "Token id，例如 2059")}
+          placeholder={placeholder ?? t("NFT ID, e.g. 30285", "输入 NFT ID，例如 30285")}
           inputMode="numeric"
           spellCheck={false}
           autoComplete="off"
