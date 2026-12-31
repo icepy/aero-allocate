@@ -862,12 +862,12 @@ export default function Page() {
               </a>
               {t("'s contracts. Open source —", " 合约。开源 —")}{" "}
               <a
-                href="https://github.com/icepy/aero-allocate"
+                href="https://github.com/icepy/aero-scope"
                 target="_blank"
                 rel="noreferrer"
                 className="text-brand-40 underline-offset-2 hover:underline"
               >
-                https://github.com/icepy/aero-allocate
+                https://github.com/icepy/aero-scope
               </a>
               .
             </span>
