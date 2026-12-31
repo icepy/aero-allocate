@@ -425,5 +425,432 @@
         }
       }
     }
+  },
+  {
+    "date": "2026-12-31",
+    "updatedAt": "2026-12-31T08:59:30.082Z",
+    "blockNumber": "77585972",
+    "pools": {
+      "0xdebaebe5b2729f7d62072b2ea40472d78d2c1626": {
+        "allocationPower": 61492493.36,
+        "fees48hUsd": 24172.84,
+        "incentives48hUsd": 1.56,
+        "rewards48hUsd": 24174.4,
+        "stakeAprPct": 16.7,
+        "breakdown48hUsd": {
+          "fees": {
+            "sAero": 24172.84,
+            "lpUnstakedEstimate": 10318.19,
+            "poolTotalEstimate": 34491.03,
+            "unstakedShareRatio": 0.2992
+          },
+          "incentives": {
+            "sAero": 1.56,
+            "lp": 0,
+            "total": 1.56
+          },
+          "rewards": {
+            "sAero": 24174.4,
+            "lpEstimate": 10318.19
+          }
+        },
+        "windows": {
+          "fees": "prev_48h",
+          "incentives": "prev_48h"
+        }
+      },
+      "0x4a7af46bc8abc00048c6c7920a1488daf568366c": {
+        "allocationPower": 117795447.98,
+        "fees48hUsd": 55012.17,
+        "incentives48hUsd": 0,
+        "rewards48hUsd": 55012.17,
+        "stakeAprPct": 19.84,
+        "breakdown48hUsd": {
+          "fees": {
+            "sAero": 55012.17,
+            "lpUnstakedEstimate": 13649.45,
+            "poolTotalEstimate": 68661.62,
+            "unstakedShareRatio": 0.1988
+          },
+          "incentives": {
+            "sAero": 0,
+            "lp": 0,
+            "total": 0
+          },
+          "rewards": {
+            "sAero": 55012.17,
+            "lpEstimate": 13649.45
+          }
+        },
+        "windows": {
+          "fees": "prev_48h",
+          "incentives": "prev_48h"
+        }
+      },
+      "0x42609aa1e58c5dd7e5a012dc74118fff975f0eac": {
+        "allocationPower": 70546256.85,
+        "fees48hUsd": 33043.85,
+        "incentives48hUsd": 0,
+        "rewards48hUsd": 33043.85,
+        "stakeAprPct": 19.9,
+        "breakdown48hUsd": {
+          "fees": {
+            "sAero": 33043.85,
+            "lpUnstakedEstimate": 7137.6,
+            "poolTotalEstimate": 40181.45,
+            "unstakedShareRatio": 0.1776
+          },
+          "incentives": {
+            "sAero": 0,
+            "lp": 0,
+            "total": 0
+          },
+          "rewards": {
+            "sAero": 33043.85,
+            "lpEstimate": 7137.6
+          }
+        },
+        "windows": {
+          "fees": "prev_48h",
+          "incentives": "prev_48h"
+        }
+      },
+      "0x599c4225fe90214795a0be228d20d7680f8ced15": {
+        "allocationPower": 28284817.61,
+        "fees48hUsd": 17726.64,
+        "incentives48hUsd": 2.99,
+        "rewards48hUsd": 17729.63,
+        "stakeAprPct": 26.63,
+        "breakdown48hUsd": {
+          "fees": {
+            "sAero": 17726.64,
+            "lpUnstakedEstimate": 1954.12,
+            "poolTotalEstimate": 19680.77,
+            "unstakedShareRatio": 0.0993
+          },
+          "incentives": {
+            "sAero": 2.99,
+            "lp": 0,
+            "total": 2.99
+          },
+          "rewards": {
+            "sAero": 17729.63,
+            "lpEstimate": 1954.12
+          }
+        },
+        "windows": {
+          "fees": "prev_48h",
+          "incentives": "prev_48h"
+        }
+      },
+      "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec": {
+        "allocationPower": 28311394.49,
+        "fees48hUsd": 11576.5,
+        "incentives48hUsd": 0,
+        "rewards48hUsd": 11576.5,
+        "stakeAprPct": 17.37,
+        "breakdown48hUsd": {
+          "fees": {
+            "sAero": 11576.5,
+            "lpUnstakedEstimate": 918.63,
+            "poolTotalEstimate": 12495.13,
+            "unstakedShareRatio": 0.0735
+          },
+          "incentives": {
+            "sAero": 0,
+            "lp": 0,
+            "total": 0
+          },
+          "rewards": {
+            "sAero": 11576.5,
+            "lpEstimate": 918.63
+          }
+        },
+        "windows": {
+          "fees": "prev_48h",
+          "incentives": "prev_48h"
+        }
+      },
+      "0x8fc836d9650a9839e8e5c4edc22912378779ad03": {
+        "allocationPower": 4396223.64,
+        "fees48hUsd": 1986.76,
+        "incentives48hUsd": 0,
+        "rewards48hUsd": 1986.76,
+        "stakeAprPct": 19.2,
+        "breakdown48hUsd": {
+          "fees": {
+            "sAero": 1986.76,
+            "lpUnstakedEstimate": 170.91,
+            "poolTotalEstimate": 2157.67,
+            "unstakedShareRatio": 0.0792
+          },
+          "incentives": {
+            "sAero": 0,
+            "lp": 0,
+            "total": 0
+          },
+          "rewards": {
+            "sAero": 1986.76,
+            "lpEstimate": 170.91
+          }
+        },
+        "windows": {
+          "fees": "prev_48h",
+          "incentives": "prev_48h"
+        }
+      },
+      "0x66dcd42e6314b287110922ae36cb2a8bdeecc153": {
+        "allocationPower": 8666230.35,
+        "fees48hUsd": 5115.78,
+        "incentives48hUsd": 0,
+        "rewards48hUsd": 5115.78,
+        "stakeAprPct": 25.08,
+        "breakdown48hUsd": {
+          "fees": {
+            "sAero": 5115.78,
+            "lpUnstakedEstimate": 248.02,
+            "poolTotalEstimate": 5363.8,
+            "unstakedShareRatio": 0.0462
+          },
+          "incentives": {
+            "sAero": 0,
+            "lp": 0,
+            "total": 0
+          },
+          "rewards": {
+            "sAero": 5115.78,
+            "lpEstimate": 248.02
+          }
+        },
+        "windows": {
+          "fees": "prev_48h",
+          "incentives": "prev_48h"
+        }
+      },
+      "0x16c70f04c3080a127486cdf5a4c33c066bbf47c3": {
+        "allocationPower": 6081530.25,
+        "fees48hUsd": 2727.54,
+        "incentives48hUsd": 0,
+        "rewards48hUsd": 2727.54,
+        "stakeAprPct": 19.06,
+        "breakdown48hUsd": {
+          "fees": {
+            "sAero": 2727.54,
+            "lpUnstakedEstimate": 42.54,
+            "poolTotalEstimate": 2770.09,
+            "unstakedShareRatio": 0.0154
+          },
+          "incentives": {
+            "sAero": 0,
+            "lp": 0,
+            "total": 0
+          },
+          "rewards": {
+            "sAero": 2727.54,
+            "lpEstimate": 42.54
+          }
+        },
+        "windows": {
+          "fees": "prev_48h",
+          "incentives": "prev_48h"
+        }
+      },
+      "0x880db7dda4407d99508574e680d067d1164b3cfe": {
+        "allocationPower": 10996374.49,
+        "fees48hUsd": 5769.33,
+        "incentives48hUsd": 0,
+        "rewards48hUsd": 5769.33,
+        "stakeAprPct": 22.29,
+        "breakdown48hUsd": {
+          "fees": {
+            "sAero": 5769.33,
+            "lpUnstakedEstimate": 255.96,
+            "poolTotalEstimate": 6025.29,
+            "unstakedShareRatio": 0.0425
+          },
+          "incentives": {
+            "sAero": 0,
+            "lp": 0,
+            "total": 0
+          },
+          "rewards": {
+            "sAero": 5769.33,
+            "lpEstimate": 255.96
+          }
+        },
+        "windows": {
+          "fees": "prev_48h",
+          "incentives": "prev_48h"
+        }
+      },
+      "0x52c53a3232c84cb17b05349d68c9fd75df549e03": {
+        "allocationPower": 4262710.8,
+        "fees48hUsd": 2183.48,
+        "incentives48hUsd": 0,
+        "rewards48hUsd": 2183.48,
+        "stakeAprPct": 21.76,
+        "breakdown48hUsd": {
+          "fees": {
+            "sAero": 2183.48,
+            "lpUnstakedEstimate": 50.62,
+            "poolTotalEstimate": 2234.1,
+            "unstakedShareRatio": 0.0227
+          },
+          "incentives": {
+            "sAero": 0,
+            "lp": 0,
+            "total": 0
+          },
+          "rewards": {
+            "sAero": 2183.48,
+            "lpEstimate": 50.62
+          }
+        },
+        "windows": {
+          "fees": "prev_48h",
+          "incentives": "prev_48h"
+        }
+      },
+      "0x1a1157ebfbd8677c422fefc0a8b18dbb036b53b9": {
+        "allocationPower": 5356594.3,
+        "fees48hUsd": 1358.69,
+        "incentives48hUsd": 0,
+        "rewards48hUsd": 1358.69,
+        "stakeAprPct": 10.78,
+        "breakdown48hUsd": {
+          "fees": {
+            "sAero": 1358.69,
+            "lpUnstakedEstimate": 1.06,
+            "poolTotalEstimate": 1359.76,
+            "unstakedShareRatio": 0.0008
+          },
+          "incentives": {
+            "sAero": 0,
+            "lp": 0,
+            "total": 0
+          },
+          "rewards": {
+            "sAero": 1358.69,
+            "lpEstimate": 1.06
+          }
+        },
+        "windows": {
+          "fees": "prev_48h",
+          "incentives": "prev_48h"
+        }
+      },
+      "0xc4d5e62261648a3ceb127924f741c0929f040f13": {
+        "allocationPower": 2770739.85,
+        "fees48hUsd": 1274.53,
+        "incentives48hUsd": 0,
+        "rewards48hUsd": 1274.53,
+        "stakeAprPct": 19.54,
+        "breakdown48hUsd": {
+          "fees": {
+            "sAero": 1274.53,
+            "lpUnstakedEstimate": 5.04,
+            "poolTotalEstimate": 1279.57,
+            "unstakedShareRatio": 0.0039
+          },
+          "incentives": {
+            "sAero": 0,
+            "lp": 0,
+            "total": 0
+          },
+          "rewards": {
+            "sAero": 1274.53,
+            "lpEstimate": 5.04
+          }
+        },
+        "windows": {
+          "fees": "prev_48h",
+          "incentives": "prev_48h"
+        }
+      },
+      "0xc01c2800186207270ba5386532a8173c5b7dd194": {
+        "allocationPower": 3391749.56,
+        "fees48hUsd": 1382.65,
+        "incentives48hUsd": 0,
+        "rewards48hUsd": 1382.65,
+        "stakeAprPct": 17.32,
+        "breakdown48hUsd": {
+          "fees": {
+            "sAero": 1382.65,
+            "lpUnstakedEstimate": 51.4,
+            "poolTotalEstimate": 1434.05,
+            "unstakedShareRatio": 0.0358
+          },
+          "incentives": {
+            "sAero": 0,
+            "lp": 0,
+            "total": 0
+          },
+          "rewards": {
+            "sAero": 1382.65,
+            "lpEstimate": 51.4
+          }
+        },
+        "windows": {
+          "fees": "prev_48h",
+          "incentives": "prev_48h"
+        }
+      },
+      "0xcfddb3690fa5782c0de447ed62a502da65e9ce00": {
+        "allocationPower": 1429335.43,
+        "fees48hUsd": 634.15,
+        "incentives48hUsd": 0,
+        "rewards48hUsd": 634.15,
+        "stakeAprPct": 18.85,
+        "breakdown48hUsd": {
+          "fees": {
+            "sAero": 634.15,
+            "lpUnstakedEstimate": 2.28,
+            "poolTotalEstimate": 636.43,
+            "unstakedShareRatio": 0.0036
+          },
+          "incentives": {
+            "sAero": 0,
+            "lp": 0,
+            "total": 0
+          },
+          "rewards": {
+            "sAero": 634.15,
+            "lpEstimate": 2.28
+          }
+        },
+        "windows": {
+          "fees": "prev_48h",
+          "incentives": "prev_48h"
+        }
+      },
+      "0xc85d5cb72d1aad6f152a8decad228ae4a59ac9b3": {
+        "allocationPower": 36843853.43,
+        "fees48hUsd": 16664.86,
+        "incentives48hUsd": 0,
+        "rewards48hUsd": 16664.86,
+        "stakeAprPct": 19.22,
+        "breakdown48hUsd": {
+          "fees": {
+            "sAero": 16664.86,
+            "lpUnstakedEstimate": 827.25,
+            "poolTotalEstimate": 17492.12,
+            "unstakedShareRatio": 0.0473
+          },
+          "incentives": {
+            "sAero": 0,
+            "lp": 0,
+            "total": 0
+          },
+          "rewards": {
+            "sAero": 16664.86,
+            "lpEstimate": 827.25
+          }
+        },
+        "windows": {
+          "fees": "prev_48h",
+          "incentives": "prev_48h"
+        }
+      }
+    }
   }
 ]

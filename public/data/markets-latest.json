@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-12-30T17:59:01.062Z",
+  "updatedAt": "2026-12-31T08:59:30.082Z",
   "chainId": 8453,
-  "blockNumber": "77315827",
-  "blockTimestamp": 1798653541,
+  "blockNumber": "77585972",
+  "blockTimestamp": 1798707570,
   "window": "48h",
   "summary": {
     "totalPools": 15,
     "degradedPools": 0,
-    "totalAllocationPower": 391507428.58,
-    "totalFees48hUsd": 168642.73,
-    "totalIncentives48hUsd": 5.37,
-    "totalRewards48hUsd": 168648.1
+    "totalAllocationPower": 390625752.39,
+    "totalFees48hUsd": 180629.77,
+    "totalIncentives48hUsd": 4.55,
+    "totalRewards48hUsd": 180634.32
   },
   "pools": [
     {
@@ -33,17 +33,17 @@
       },
       "tickSpacing": 100,
       "isGaugeActive": true,
-      "allocationPower": 66220662.56,
-      "allocationPowerRaw": "66220662564140774897390198",
-      "fees48hUsd": 27946.61,
+      "allocationPower": 61492493.36,
+      "allocationPowerRaw": "61492493363409231080209457",
+      "fees48hUsd": 24172.84,
       "incentives48hUsd": 1.56,
-      "rewards48hUsd": 27948.17,
+      "rewards48hUsd": 24174.4,
       "breakdown48hUsd": {
         "fees": {
-          "sAero": 27946.61,
-          "lpUnstakedEstimate": 2248.04,
-          "poolTotalEstimate": 30194.64,
-          "unstakedShareRatio": 0.0745
+          "sAero": 24172.84,
+          "lpUnstakedEstimate": 10318.19,
+          "poolTotalEstimate": 34491.03,
+          "unstakedShareRatio": 0.2992
         },
         "incentives": {
           "sAero": 1.56,
@@ -51,15 +51,15 @@
           "total": 1.56
         },
         "rewards": {
-          "sAero": 27948.17,
-          "lpEstimate": 2248.04
+          "sAero": 24174.4,
+          "lpEstimate": 10318.19
         }
       },
       "windows": {
         "fees": "prev_48h",
         "incentives": "prev_48h"
       },
-      "stakeAprPct": 19.54,
+      "stakeAprPct": 16.7,
       "feeSharePct": 99.99,
       "delta7d": null,
       "tags": [
@@ -88,17 +88,17 @@
       },
       "tickSpacing": 50,
       "isGaugeActive": true,
-      "allocationPower": 112486626.24,
-      "allocationPowerRaw": "112486626236053709013081092",
-      "fees48hUsd": 49186.54,
+      "allocationPower": 117795447.98,
+      "allocationPowerRaw": "117795447977820556317523334",
+      "fees48hUsd": 55012.17,
       "incentives48hUsd": 0,
-      "rewards48hUsd": 49186.54,
+      "rewards48hUsd": 55012.17,
       "breakdown48hUsd": {
         "fees": {
-          "sAero": 49186.54,
-          "lpUnstakedEstimate": 8086.93,
-          "poolTotalEstimate": 57273.47,
-          "unstakedShareRatio": 0.1412
+          "sAero": 55012.17,
+          "lpUnstakedEstimate": 13649.45,
+          "poolTotalEstimate": 68661.62,
+          "unstakedShareRatio": 0.1988
         },
         "incentives": {
           "sAero": 0,
@@ -106,15 +106,15 @@
           "total": 0
         },
         "rewards": {
-          "sAero": 49186.54,
-          "lpEstimate": 8086.93
+          "sAero": 55012.17,
+          "lpEstimate": 13649.45
         }
       },
       "windows": {
         "fees": "prev_48h",
         "incentives": "prev_48h"
       },
-      "stakeAprPct": 20.24,
+      "stakeAprPct": 19.84,
       "feeSharePct": 100,
       "delta7d": null,
       "tags": [
@@ -143,17 +143,17 @@
       },
       "tickSpacing": 50,
       "isGaugeActive": true,
-      "allocationPower": 67063718.28,
-      "allocationPowerRaw": "67063718278038650078762795",
-      "fees48hUsd": 29219.93,
+      "allocationPower": 70546256.85,
+      "allocationPowerRaw": "70546256854839175584650979",
+      "fees48hUsd": 33043.85,
       "incentives48hUsd": 0,
-      "rewards48hUsd": 29219.93,
+      "rewards48hUsd": 33043.85,
       "breakdown48hUsd": {
         "fees": {
-          "sAero": 29219.93,
-          "lpUnstakedEstimate": 5533.64,
-          "poolTotalEstimate": 34753.57,
-          "unstakedShareRatio": 0.1592
+          "sAero": 33043.85,
+          "lpUnstakedEstimate": 7137.6,
+          "poolTotalEstimate": 40181.45,
+          "unstakedShareRatio": 0.1776
         },
         "incentives": {
           "sAero": 0,
@@ -161,15 +161,15 @@
           "total": 0
         },
         "rewards": {
-          "sAero": 29219.93,
-          "lpEstimate": 5533.64
+          "sAero": 33043.85,
+          "lpEstimate": 7137.6
         }
       },
       "windows": {
         "fees": "prev_48h",
         "incentives": "prev_48h"
       },
-      "stakeAprPct": 20.17,
+      "stakeAprPct": 19.9,
       "feeSharePct": 100,
       "delta7d": null,
       "tags": [
@@ -198,37 +198,38 @@
       },
       "tickSpacing": 10,
       "isGaugeActive": true,
-      "allocationPower": 32421584.08,
-      "allocationPowerRaw": "32421584080924567834582399",
-      "fees48hUsd": 16296.13,
-      "incentives48hUsd": 3.81,
-      "rewards48hUsd": 16299.94,
+      "allocationPower": 28284817.61,
+      "allocationPowerRaw": "28284817612878853754637655",
+      "fees48hUsd": 17726.64,
+      "incentives48hUsd": 2.99,
+      "rewards48hUsd": 17729.63,
       "breakdown48hUsd": {
         "fees": {
-          "sAero": 16296.13,
-          "lpUnstakedEstimate": 1501.36,
-          "poolTotalEstimate": 17797.49,
-          "unstakedShareRatio": 0.0844
+          "sAero": 17726.64,
+          "lpUnstakedEstimate": 1954.12,
+          "poolTotalEstimate": 19680.77,
+          "unstakedShareRatio": 0.0993
         },
         "incentives": {
-          "sAero": 3.81,
+          "sAero": 2.99,
           "lp": 0,
-          "total": 3.81
+          "total": 2.99
         },
         "rewards": {
-          "sAero": 16299.94,
-          "lpEstimate": 1501.36
+          "sAero": 17729.63,
+          "lpEstimate": 1954.12
         }
       },
       "windows": {
         "fees": "prev_48h",
         "incentives": "prev_48h"
       },
-      "stakeAprPct": 23.28,
+      "stakeAprPct": 26.63,
       "feeSharePct": 99.98,
       "delta7d": null,
       "tags": [
-        "core"
+        "core",
+        "under-allocated"
       ],
       "degraded": false,
       "degradedReasons": []
@@ -253,17 +254,17 @@
       },
       "tickSpacing": 10,
       "isGaugeActive": true,
-      "allocationPower": 30704258.41,
-      "allocationPowerRaw": "30704258410339172971786250",
-      "fees48hUsd": 11135.85,
+      "allocationPower": 28311394.49,
+      "allocationPowerRaw": "28311394490977237943477029",
+      "fees48hUsd": 11576.5,
       "incentives48hUsd": 0,
-      "rewards48hUsd": 11135.85,
+      "rewards48hUsd": 11576.5,
       "breakdown48hUsd": {
         "fees": {
-          "sAero": 11135.85,
-          "lpUnstakedEstimate": 186.68,
-          "poolTotalEstimate": 11322.53,
-          "unstakedShareRatio": 0.0165
+          "sAero": 11576.5,
+          "lpUnstakedEstimate": 918.63,
+          "poolTotalEstimate": 12495.13,
+          "unstakedShareRatio": 0.0735
         },
         "incentives": {
           "sAero": 0,
@@ -271,15 +272,15 @@
           "total": 0
         },
         "rewards": {
-          "sAero": 11135.85,
-          "lpEstimate": 186.68
+          "sAero": 11576.5,
+          "lpEstimate": 918.63
         }
       },
       "windows": {
         "fees": "prev_48h",
         "incentives": "prev_48h"
       },
-      "stakeAprPct": 16.79,
+      "stakeAprPct": 17.37,
       "feeSharePct": 100,
       "delta7d": null,
       "tags": [
@@ -308,17 +309,17 @@
       },
       "tickSpacing": 100,
       "isGaugeActive": true,
-      "allocationPower": 4687194.72,
-      "allocationPowerRaw": "4687194718954879410366984",
-      "fees48hUsd": 2038.76,
+      "allocationPower": 4396223.64,
+      "allocationPowerRaw": "4396223641317576255326884",
+      "fees48hUsd": 1986.76,
       "incentives48hUsd": 0,
-      "rewards48hUsd": 2038.76,
+      "rewards48hUsd": 1986.76,
       "breakdown48hUsd": {
         "fees": {
-          "sAero": 2038.76,
-          "lpUnstakedEstimate": 238.3,
-          "poolTotalEstimate": 2277.06,
-          "unstakedShareRatio": 0.1047
+          "sAero": 1986.76,
+          "lpUnstakedEstimate": 170.91,
+          "poolTotalEstimate": 2157.67,
+          "unstakedShareRatio": 0.0792
         },
         "incentives": {
           "sAero": 0,
@@ -326,15 +327,15 @@
           "total": 0
         },
         "rewards": {
-          "sAero": 2038.76,
-          "lpEstimate": 238.3
+          "sAero": 1986.76,
+          "lpEstimate": 170.91
         }
       },
       "windows": {
         "fees": "prev_48h",
         "incentives": "prev_48h"
       },
-      "stakeAprPct": 20.14,
+      "stakeAprPct": 19.2,
       "feeSharePct": 100,
       "delta7d": null,
       "tags": [
@@ -363,17 +364,17 @@
       },
       "tickSpacing": 10,
       "isGaugeActive": true,
-      "allocationPower": 9605113.95,
-      "allocationPowerRaw": "9605113950856553608707675",
-      "fees48hUsd": 4451.31,
+      "allocationPower": 8666230.35,
+      "allocationPowerRaw": "8666230348519320753736952",
+      "fees48hUsd": 5115.78,
       "incentives48hUsd": 0,
-      "rewards48hUsd": 4451.31,
+      "rewards48hUsd": 5115.78,
       "breakdown48hUsd": {
         "fees": {
-          "sAero": 4451.31,
-          "lpUnstakedEstimate": 58.15,
-          "poolTotalEstimate": 4509.46,
-          "unstakedShareRatio": 0.0129
+          "sAero": 5115.78,
+          "lpUnstakedEstimate": 248.02,
+          "poolTotalEstimate": 5363.8,
+          "unstakedShareRatio": 0.0462
         },
         "incentives": {
           "sAero": 0,
@@ -381,19 +382,20 @@
           "total": 0
         },
         "rewards": {
-          "sAero": 4451.31,
-          "lpEstimate": 58.15
+          "sAero": 5115.78,
+          "lpEstimate": 248.02
         }
       },
       "windows": {
         "fees": "prev_48h",
         "incentives": "prev_48h"
       },
-      "stakeAprPct": 21.45,
+      "stakeAprPct": 25.08,
       "feeSharePct": 100,
       "delta7d": null,
       "tags": [
-        "core"
+        "core",
+        "under-allocated"
       ],
       "degraded": false,
       "degradedReasons": []
@@ -418,17 +420,17 @@
       },
       "tickSpacing": 10,
       "isGaugeActive": true,
-      "allocationPower": 6097881.31,
-      "allocationPowerRaw": "6097881312287206783697390",
-      "fees48hUsd": 2358,
+      "allocationPower": 6081530.25,
+      "allocationPowerRaw": "6081530246943670332190750",
+      "fees48hUsd": 2727.54,
       "incentives48hUsd": 0,
-      "rewards48hUsd": 2358,
+      "rewards48hUsd": 2727.54,
       "breakdown48hUsd": {
         "fees": {
-          "sAero": 2358,
-          "lpUnstakedEstimate": 40.28,
-          "poolTotalEstimate": 2398.29,
-          "unstakedShareRatio": 0.0168
+          "sAero": 2727.54,
+          "lpUnstakedEstimate": 42.54,
+          "poolTotalEstimate": 2770.09,
+          "unstakedShareRatio": 0.0154
         },
         "incentives": {
           "sAero": 0,
@@ -436,15 +438,15 @@
           "total": 0
         },
         "rewards": {
-          "sAero": 2358,
-          "lpEstimate": 40.28
+          "sAero": 2727.54,
+          "lpEstimate": 42.54
         }
       },
       "windows": {
         "fees": "prev_48h",
         "incentives": "prev_48h"
       },
-      "stakeAprPct": 17.9,
+      "stakeAprPct": 19.06,
       "feeSharePct": 100,
       "delta7d": null,
       "tags": [
@@ -473,17 +475,17 @@
       },
       "tickSpacing": 10,
       "isGaugeActive": true,
-      "allocationPower": 11554108.21,
-      "allocationPowerRaw": "11554108205948144317409867",
-      "fees48hUsd": 5268.51,
+      "allocationPower": 10996374.49,
+      "allocationPowerRaw": "10996374489360078830067277",
+      "fees48hUsd": 5769.33,
       "incentives48hUsd": 0,
-      "rewards48hUsd": 5268.51,
+      "rewards48hUsd": 5769.33,
       "breakdown48hUsd": {
         "fees": {
-          "sAero": 5268.51,
-          "lpUnstakedEstimate": 137.77,
-          "poolTotalEstimate": 5406.28,
-          "unstakedShareRatio": 0.0255
+          "sAero": 5769.33,
+          "lpUnstakedEstimate": 255.96,
+          "poolTotalEstimate": 6025.29,
+          "unstakedShareRatio": 0.0425
         },
         "incentives": {
           "sAero": 0,
@@ -491,15 +493,15 @@
           "total": 0
         },
         "rewards": {
-          "sAero": 5268.51,
-          "lpEstimate": 137.77
+          "sAero": 5769.33,
+          "lpEstimate": 255.96
         }
       },
       "windows": {
         "fees": "prev_48h",
         "incentives": "prev_48h"
       },
-      "stakeAprPct": 21.11,
+      "stakeAprPct": 22.29,
       "feeSharePct": 100,
       "delta7d": null,
       "tags": [
@@ -528,17 +530,17 @@
       },
       "tickSpacing": 200,
       "isGaugeActive": true,
-      "allocationPower": 3902239.14,
-      "allocationPowerRaw": "3902239135290776624455221",
-      "fees48hUsd": 2203.82,
+      "allocationPower": 4262710.8,
+      "allocationPowerRaw": "4262710804564837502690292",
+      "fees48hUsd": 2183.48,
       "incentives48hUsd": 0,
-      "rewards48hUsd": 2203.82,
+      "rewards48hUsd": 2183.48,
       "breakdown48hUsd": {
         "fees": {
-          "sAero": 2203.82,
-          "lpUnstakedEstimate": 68.24,
-          "poolTotalEstimate": 2272.05,
-          "unstakedShareRatio": 0.03
+          "sAero": 2183.48,
+          "lpUnstakedEstimate": 50.62,
+          "poolTotalEstimate": 2234.1,
+          "unstakedShareRatio": 0.0227
         },
         "incentives": {
           "sAero": 0,
@@ -546,20 +548,19 @@
           "total": 0
         },
         "rewards": {
-          "sAero": 2203.82,
-          "lpEstimate": 68.24
+          "sAero": 2183.48,
+          "lpEstimate": 50.62
         }
       },
       "windows": {
         "fees": "prev_48h",
         "incentives": "prev_48h"
       },
-      "stakeAprPct": 26.15,
+      "stakeAprPct": 21.76,
       "feeSharePct": 100,
       "delta7d": null,
       "tags": [
-        "core",
-        "under-allocated"
+        "core"
       ],
       "degraded": false,
       "degradedReasons": []
@@ -584,17 +585,17 @@
       },
       "tickSpacing": 100,
       "isGaugeActive": true,
-      "allocationPower": 5678116.87,
-      "allocationPowerRaw": "5678116869654307807675898",
-      "fees48hUsd": 1798.42,
+      "allocationPower": 5356594.3,
+      "allocationPowerRaw": "5356594300361206186332249",
+      "fees48hUsd": 1358.69,
       "incentives48hUsd": 0,
-      "rewards48hUsd": 1798.42,
+      "rewards48hUsd": 1358.69,
       "breakdown48hUsd": {
         "fees": {
-          "sAero": 1798.42,
-          "lpUnstakedEstimate": 0.52,
-          "poolTotalEstimate": 1798.94,
-          "unstakedShareRatio": 0.0003
+          "sAero": 1358.69,
+          "lpUnstakedEstimate": 1.06,
+          "poolTotalEstimate": 1359.76,
+          "unstakedShareRatio": 0.0008
         },
         "incentives": {
           "sAero": 0,
@@ -602,15 +603,15 @@
           "total": 0
         },
         "rewards": {
-          "sAero": 1798.42,
-          "lpEstimate": 0.52
+          "sAero": 1358.69,
+          "lpEstimate": 1.06
         }
       },
       "windows": {
         "fees": "prev_48h",
         "incentives": "prev_48h"
       },
-      "stakeAprPct": 14.66,
+      "stakeAprPct": 10.78,
       "feeSharePct": 100,
       "delta7d": null,
       "tags": [
@@ -640,17 +641,17 @@
       },
       "tickSpacing": 200,
       "isGaugeActive": true,
-      "allocationPower": 2905507.18,
-      "allocationPowerRaw": "2905507177346793263303645",
-      "fees48hUsd": 1569.63,
+      "allocationPower": 2770739.85,
+      "allocationPowerRaw": "2770739847356649631029236",
+      "fees48hUsd": 1274.53,
       "incentives48hUsd": 0,
-      "rewards48hUsd": 1569.63,
+      "rewards48hUsd": 1274.53,
       "breakdown48hUsd": {
         "fees": {
-          "sAero": 1569.63,
-          "lpUnstakedEstimate": 51.11,
-          "poolTotalEstimate": 1620.74,
-          "unstakedShareRatio": 0.0315
+          "sAero": 1274.53,
+          "lpUnstakedEstimate": 5.04,
+          "poolTotalEstimate": 1279.57,
+          "unstakedShareRatio": 0.0039
         },
         "incentives": {
           "sAero": 0,
@@ -658,20 +659,19 @@
           "total": 0
         },
         "rewards": {
-          "sAero": 1569.63,
-          "lpEstimate": 51.11
+          "sAero": 1274.53,
+          "lpEstimate": 5.04
         }
       },
       "windows": {
         "fees": "prev_48h",
         "incentives": "prev_48h"
       },
-      "stakeAprPct": 25.01,
+      "stakeAprPct": 19.54,
       "feeSharePct": 100,
       "delta7d": null,
       "tags": [
-        "core",
-        "under-allocated"
+        "core"
       ],
       "degraded": false,
       "degradedReasons": []
@@ -696,17 +696,17 @@
       },
       "tickSpacing": 10,
       "isGaugeActive": true,
-      "allocationPower": 3518224,
-      "allocationPowerRaw": "3518224002489684486422411",
-      "fees48hUsd": 1359.98,
+      "allocationPower": 3391749.56,
+      "allocationPowerRaw": "3391749560870358276130297",
+      "fees48hUsd": 1382.65,
       "incentives48hUsd": 0,
-      "rewards48hUsd": 1359.98,
+      "rewards48hUsd": 1382.65,
       "breakdown48hUsd": {
         "fees": {
-          "sAero": 1359.98,
-          "lpUnstakedEstimate": 39.6,
-          "poolTotalEstimate": 1399.58,
-          "unstakedShareRatio": 0.0283
+          "sAero": 1382.65,
+          "lpUnstakedEstimate": 51.4,
+          "poolTotalEstimate": 1434.05,
+          "unstakedShareRatio": 0.0358
         },
         "incentives": {
           "sAero": 0,
@@ -714,15 +714,15 @@
           "total": 0
         },
         "rewards": {
-          "sAero": 1359.98,
-          "lpEstimate": 39.6
+          "sAero": 1382.65,
+          "lpEstimate": 51.4
         }
       },
       "windows": {
         "fees": "prev_48h",
         "incentives": "prev_48h"
       },
-      "stakeAprPct": 17.9,
+      "stakeAprPct": 17.32,
       "feeSharePct": 100,
       "delta7d": null,
       "tags": [
@@ -751,17 +751,17 @@
       },
       "tickSpacing": 200,
       "isGaugeActive": true,
-      "allocationPower": 1225878.79,
-      "allocationPowerRaw": "1225878791911423556265078",
-      "fees48hUsd": 535.02,
+      "allocationPower": 1429335.43,
+      "allocationPowerRaw": "1429335430182578342076716",
+      "fees48hUsd": 634.15,
       "incentives48hUsd": 0,
-      "rewards48hUsd": 535.02,
+      "rewards48hUsd": 634.15,
       "breakdown48hUsd": {
         "fees": {
-          "sAero": 535.02,
-          "lpUnstakedEstimate": 6.45,
-          "poolTotalEstimate": 541.48,
-          "unstakedShareRatio": 0.0119
+          "sAero": 634.15,
+          "lpUnstakedEstimate": 2.28,
+          "poolTotalEstimate": 636.43,
+          "unstakedShareRatio": 0.0036
         },
         "incentives": {
           "sAero": 0,
@@ -769,15 +769,15 @@
           "total": 0
         },
         "rewards": {
-          "sAero": 535.02,
-          "lpEstimate": 6.45
+          "sAero": 634.15,
+          "lpEstimate": 2.28
         }
       },
       "windows": {
         "fees": "prev_48h",
         "incentives": "prev_48h"
       },
-      "stakeAprPct": 20.21,
+      "stakeAprPct": 18.85,
       "feeSharePct": 100,
       "delta7d": null,
       "tags": [
@@ -806,17 +806,17 @@
       },
       "tickSpacing": 200,
       "isGaugeActive": true,
-      "allocationPower": 33436314.84,
-      "allocationPowerRaw": "33436314836532992982311149",
-      "fees48hUsd": 13274.22,
+      "allocationPower": 36843853.43,
+      "allocationPowerRaw": "36843853427638659125270964",
+      "fees48hUsd": 16664.86,
       "incentives48hUsd": 0,
-      "rewards48hUsd": 13274.22,
+      "rewards48hUsd": 16664.86,
       "breakdown48hUsd": {
         "fees": {
-          "sAero": 13274.22,
-          "lpUnstakedEstimate": 645.58,
-          "poolTotalEstimate": 13919.8,
-          "unstakedShareRatio": 0.0464
+          "sAero": 16664.86,
+          "lpUnstakedEstimate": 827.25,
+          "poolTotalEstimate": 17492.12,
+          "unstakedShareRatio": 0.0473
         },
         "incentives": {
           "sAero": 0,
@@ -824,15 +824,15 @@
           "total": 0
         },
         "rewards": {
-          "sAero": 13274.22,
-          "lpEstimate": 645.58
+          "sAero": 16664.86,
+          "lpEstimate": 827.25
         }
       },
       "windows": {
         "fees": "prev_48h",
         "incentives": "prev_48h"
       },
-      "stakeAprPct": 18.38,
+      "stakeAprPct": 19.22,
       "feeSharePct": 100,
       "delta7d": null,
       "tags": [
