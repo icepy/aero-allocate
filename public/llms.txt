@@ -1,0 +1,28 @@
+# AeroScope
+
+> Independent on-chain sAERO allocation ledger, single-NFT historical analytics, live multichain pool screener, and curated Aero / sAERO ecosystem directory. Local browser compute with no wallet connection required.
+
+## Key Pages
+
+- [Annual Ledger](https://aero.varlab.dev/): Reconstruct yearly multichain sAERO votes, monthly fee and incentive rewards, and idle voting power from on-chain data for any wallet address.
+- [sAERO NFT Analytics](https://aero.varlab.dev/nft): Inspect any single sAERO NFT by token ID for historical monthly votes, rewards, APR, and idle voting power.
+- [Live Multichain Pool Scan](https://aero.varlab.dev/screener): Live multichain Aero pool screener tracking 48h fees, incentives, allocation power, and estimated rewards per 10k sAERO votes.
+- [Ecosystem Map](https://aero.varlab.dev/ecosystem): Curated directory of Aero and sAERO protocols, marketplaces, lending platforms, vote radars, allocation trackers, and analytics dashboards.
+- [Ecosystem Data (JSON)](https://aero.varlab.dev/data/ecosystem.json): Machine-readable JSON feed powering the Ecosystem Map.
+
+## Methodology & Privacy
+
+- **On-chain & local-first**: Reads on-chain data directly in the browser using the user's own Alchemy API key; all snapshots are stored locally in IndexedDB with no wallet connection or server-side tracking of user addresses.
+- **Accounting basis**: Rewards (fees and incentives) are grouped by calendar month and valued at current spot USD prices. Idle voting power is calculated on a time-weighted basis.
+
+## Curated Aero / sAERO Ecosystem Directory
+
+- [Aero](https://app.aero.xyz/swap): Core protocol trading and liquidity marketplace on Base.
+- [Aero Predictive Allocation Leaderboard](https://aero.xyz/predictive-allocation-leaderboard/): Official Aero leaderboard tracking top-performing sAERO predictive allocation strategies and rankings.
+- [Vexy](https://www.vexy.fi/#/sAERO): Secondary marketplace and aggregator for buying, selling, and bidding on locked sAERO NFTs.
+- [40 Acres](https://www.40acres.finance/): Non-liquidatable, self-repaying lending protocol using sAERO NFTs as collateral to borrow USDC via ongoing voting rewards.
+- [AeroScope](https://aero.varlab.dev): Independent on-chain sAERO allocation ledger, NFT analytics, and live multichain pool screener.
+- [Blockworks Intel (Aero)](https://app.blockworks.com/projects/aero): Comprehensive institutional analytics dashboard covering Aero financials, voter revenue, fees, emissions, order flow, TVL, and tokenomics.
+- [Aero Vote Radar](https://aero.deftools.xyz/): Read-only sAERO voting radar by Deftools that ranks pools by estimated daily yield after self-dilution.
+- [Aero Allocator](https://aeroallocator.app/): Non-custodial sAERO allocation tracker and gauge optimizer with dilution-aware yield rankings and direct wallet execution.
+- [AeroVote](https://aerovote.com/): Tracking and observation tool for monitoring sAERO pool allocations and voting distribution.

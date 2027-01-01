@@ -428,23 +428,6 @@ export default function Page() {
     setYearRecords(await listYears());
   }
 
-  if (!loaded) {
-    return (
-      <div className="min-h-screen bg-background text-foreground">
-        <AppHeader
-          subtitle={t("sAERO Annual Ledger", "sAERO 年度账本")}
-        />
-        <main className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6">
-          <div className="grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
-            <div className="skeleton h-64 rounded-2xl" />
-            <div className="skeleton h-64 rounded-2xl" />
-          </div>
-          <div className="mt-6 skeleton h-72 rounded-2xl" />
-        </main>
-      </div>
-    );
-  }
-
   const validAddress = isValidAddress(addressDraft);
 
   return (
@@ -536,6 +519,10 @@ export default function Page() {
           </div>
         </section>
 
+        {!loaded ? (
+          <div className="mt-6 skeleton h-72 rounded-2xl" />
+        ) : (
+          <>
         <section id="setup" className="mt-6">
           <div className="min-w-0 rounded-2xl bg-accent-5 p-5">
             <div className="space-y-5">
@@ -847,6 +834,8 @@ export default function Page() {
             </div>
           )}
         </section>
+          </>
+        )}
 
         <footer className="mt-10 border-t border-accent-10 pt-5 text-[11px] text-accent-50">
           <div className="flex flex-wrap items-center justify-between gap-2">

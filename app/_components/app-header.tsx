@@ -48,6 +48,11 @@ export function AppHeader({
       label: t("Live Scan", "实时扫描"),
       active: pathname === "/screener" || pathname.startsWith("/screener/"),
     },
+    {
+      href: "/ecosystem",
+      label: t("Ecosystem Map", "生态地图"),
+      active: pathname === "/ecosystem" || pathname.startsWith("/ecosystem/"),
+    },
   ];
 
   return (

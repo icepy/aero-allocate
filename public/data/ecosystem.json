@@ -1,0 +1,135 @@
+{
+  "updatedAt": "2027-01-01",
+  "categories": [
+    {
+      "id": "core",
+      "name": "Core Protocol",
+      "nameZh": "核心协议",
+      "description": "Official protocol interfaces, governance, and liquidity infrastructure.",
+      "descriptionZh": "官方协议入口、治理与流动性基础设施。"
+    },
+    {
+      "id": "markets",
+      "name": "sAERO Markets & Lending",
+      "nameZh": "sAERO 交易与借贷",
+      "description": "Secondary marketplaces and collateralized lending protocols built for sAERO NFTs.",
+      "descriptionZh": "面向 sAERO NFT 的二级交易市场与抵押借贷协议。"
+    },
+    {
+      "id": "analytics",
+      "name": "Analytics & Trackers",
+      "nameZh": "数据分析与看板",
+      "description": "Tools for tracking sAERO votes, rewards, pools, and protocol metrics.",
+      "descriptionZh": "用于追踪 sAERO 投票、奖励、池子与协议指标的工具。"
+    },
+    {
+      "id": "yield",
+      "name": "Yield & Relays",
+      "nameZh": "收益管理与自动投票",
+      "description": "Auto-compounders, relays, and vault strategies built around sAERO.",
+      "descriptionZh": "围绕 sAERO 构建的自动复投、Relay 与金库策略。"
+    },
+    {
+      "id": "incentives",
+      "name": "Voting & Incentives",
+      "nameZh": "投票与激励市场",
+      "description": "Incentive marketplaces and vote-routing platforms.",
+      "descriptionZh": "激励市场与投票路由平台。"
+    }
+  ],
+  "items": [
+    {
+      "id": "aero",
+      "name": "Aero",
+      "category": "core",
+      "description": "Central trading and liquidity marketplace on Base.",
+      "descriptionZh": "Base 生态核心交易与流动性市场。",
+      "url": "https://app.aero.xyz/swap",
+      "tags": ["DEX", "Liquidity", "Official"],
+      "chains": ["Base"]
+    },
+    {
+      "id": "aero-leaderboard",
+      "name": "Aero Predictive Allocation Leaderboard",
+      "nameZh": "Aero 官方分配排行榜",
+      "category": "core",
+      "description": "Official Aero leaderboard tracking top-performing sAERO predictive allocation strategies and rankings.",
+      "descriptionZh": "Aero 官方预测性分配排行榜，查看高收益 sAERO 分配策略与排名表现。",
+      "url": "https://aero.xyz/predictive-allocation-leaderboard/",
+      "tags": ["Official", "Leaderboard", "Allocation"],
+      "chains": ["Base"]
+    },
+    {
+      "id": "vexy",
+      "name": "Vexy",
+      "category": "markets",
+      "description": "Secondary marketplace and aggregator for buying, selling, and bidding on locked sAERO NFTs.",
+      "descriptionZh": "专为锁仓 sAERO NFT 打造的二级交易市场与聚合平台，支持挂单买卖与报价收购。",
+      "url": "https://www.vexy.fi/#/sAERO",
+      "tags": ["Marketplace", "sAERO NFT", "Secondary"],
+      "chains": ["Base"]
+    },
+    {
+      "id": "40acres",
+      "name": "40 Acres",
+      "category": "markets",
+      "description": "Non-liquidatable, self-repaying lending protocol using sAERO NFTs as collateral to borrow USDC via ongoing voting rewards.",
+      "descriptionZh": "支持以 sAERO NFT 为抵押的无清算自偿还借贷协议，自动用持续产生的投票奖励偿还 USDC 借款。",
+      "url": "https://www.40acres.finance/",
+      "tags": ["Lending", "Collateral", "Self-Repaying"],
+      "chains": ["Base"]
+    },
+    {
+      "id": "aeroscope",
+      "name": "AeroScope",
+      "category": "analytics",
+      "description": "Independent on-chain sAERO allocation ledger, NFT analytics, and live multichain pool screener.",
+      "descriptionZh": "独立的 sAERO 链上年度账本、NFT 历史分析与多链实时扫描工具。",
+      "url": "https://aero.varlab.dev",
+      "tags": ["Ledger", "Analytics", "Screener"],
+      "chains": ["Base", "Optimism", "Arbitrum"]
+    },
+    {
+      "id": "blockworks-aero",
+      "name": "Blockworks Intel (Aero)",
+      "nameZh": "Blockworks Aero 数据看板",
+      "category": "analytics",
+      "description": "Comprehensive institutional analytics dashboard covering Aero financials, voter revenue, fees, emissions, order flow, TVL, and tokenomics.",
+      "descriptionZh": "Blockworks 出品的机构级 Aero 综合数据看板，覆盖协议财务、投票收益、手续费、排放、订单流、TVL 与代币经济。",
+      "url": "https://app.blockworks.com/projects/aero",
+      "tags": ["Dashboard", "Financials", "Research"],
+      "chains": ["Base"]
+    },
+    {
+      "id": "aero-vote-radar",
+      "name": "Aero Vote Radar",
+      "nameZh": "Aero Vote Radar（Deftools）",
+      "category": "analytics",
+      "description": "Read-only sAERO voting radar by Deftools that ranks pools by estimated daily yield after self-dilution.",
+      "descriptionZh": "Deftools 开发的只读 sAERO 投票雷达，结合自身稀释效应测算并排序各池子的预估日收益。",
+      "url": "https://aero.deftools.xyz/",
+      "tags": ["Vote Radar", "Allocation", "Read-Only"],
+      "chains": ["Base"]
+    },
+    {
+      "id": "aero-allocator",
+      "name": "Aero Allocator",
+      "category": "analytics",
+      "description": "Non-custodial sAERO allocation tracker and gauge optimizer with dilution-aware yield rankings and direct wallet execution.",
+      "descriptionZh": "非托管 sAERO 分配观察与池子优化工具，提供考虑稀释后的收益排序并支持钱包直接执行分配。",
+      "url": "https://aeroallocator.app/",
+      "tags": ["Allocation", "Optimizer", "Non-Custodial"],
+      "chains": ["Base"]
+    },
+    {
+      "id": "aerovote",
+      "name": "AeroVote",
+      "category": "analytics",
+      "description": "Tracking and observation tool for monitoring sAERO pool allocations and voting distribution.",
+      "descriptionZh": "用于观察和追踪 sAERO 池子分配与投票分布的工具。",
+      "url": "https://aerovote.com/",
+      "tags": ["Allocation", "Tracker"],
+      "chains": ["Base"]
+    }
+  ]
+}
