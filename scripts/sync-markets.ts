@@ -191,7 +191,7 @@ const MIN_SEVEN_DAY_HISTORY_MS = 6 * 24 * 60 * 60 * 1000;
 const MAX_SEVEN_DAY_DRIFT_MS = 36 * 60 * 60 * 1000;
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 
-const SEED_PATH = path.resolve(process.cwd(), "scripts/pools-seed.json");
+const SEED_PATH = path.resolve(process.cwd(), "public/data/pools-seed.json");
 const DATA_DIR = path.resolve(process.cwd(), "public/data");
 const LATEST_PATH = path.join(DATA_DIR, "markets-latest.json");
 const HISTORY_PATH = path.join(DATA_DIR, "markets-history.json");
@@ -652,7 +652,7 @@ async function main(): Promise<void> {
   const seedRaw = await fs.readFile(SEED_PATH, "utf8");
   const seedFile = JSON.parse(seedRaw) as PoolSeedFile;
   if (!Array.isArray(seedFile.pools) || seedFile.pools.length === 0) {
-    throw new Error("scripts/pools-seed.json must contain a non-empty pools array.");
+    throw new Error("public/data/pools-seed.json must contain a non-empty pools array.");
   }
 
   let rpcRequests = 0;

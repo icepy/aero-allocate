@@ -48,6 +48,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 ## 唯一允许的命令
 - `npx tsc --noEmit`，不带文件名
 - record / replay / verify 由人工执行，agent 不跑
+- 允许 git add 和 git commit 命令
 
 ## 已定语义，不要重新讨论
 - runLedger 不关心领取；领取只属于 runUnclaimed
